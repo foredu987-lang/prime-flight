@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>光流飛翔：質數試煉 - Prime Flight</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #020617; /* Slate 950 */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 5;
+        }
+        .hud {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        #demo-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.3);
+            text-align: center;
+            pointer-events: none;
+            z-index: 20;
+            display: none;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            width: 100%;
+        }
+        .blink {
+            animation: blinker 2s linear infinite;
+        }
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+        #menu, #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 6, 23, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            pointer-events: auto;
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .btn {
+            background: linear-gradient(45deg, #4f46e5, #06b6d4);
+            border: none;
+            padding: 12px 30px;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            border-radius: 50px;
+            margin: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+            font-weight: bold;
+            min-width: 250px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.6);
+        }
+        .btn-2p {
+            background: linear-gradient(45deg, #ea580c, #f59e0b);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+        }
+        .btn-2p:hover {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+        }
+        .energy-bar-container {
+            width: 200px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            margin-top: 5px;
+            backdrop-filter: blur(2px);
+            transition: all 0.3s;
+        }
+        .energy-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+        .p1-color { background: #06b6d4; box-shadow: 0 0 10px #06b6d4; }
+        .p2-color { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+        
+        .glow-text {
+            text-shadow: 0 0 30px rgba(167, 139, 250, 0.6);
+        }
+        .controls-hint {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #ccc;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            line-height: 1.8;
+            border: 1px solid #334155;
+            max-width: 90%;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+        .key {
+            display: inline-block;
+            background: #334155;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border-bottom: 2px solid #1e293b;
+            color: #fff;
+            font-family: monospace;
+            margin: 0 2px;
+            font-size: 0.8em;
+        }
+        .math-hint {
+            color: #e2e8f0; 
+            font-size: 1.1rem; 
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(79, 70, 229, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+        }
+        #attack-warning {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ef4444;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
+            pointer-events: none;
+            display: none;
+            white-space: nowrap;
+            z-index: 20;
+        }
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 30px;
+        }
+        .toggle-btn {
+            background: #334155;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .toggle-btn.active {
+            background: #06b6d4;
+            color: white;
+            border-color: #22d3ee;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+        .select-style {
+            background: #334155;
+            color: white;
+            border: 1px solid #475569;
+            padding: 5px 10px;
+            border-radius: 10px;
+            outline: none;
+        }
+        /* New Auto Demo Button */
+        .btn-demo {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 20;
+        }
+        .btn-demo:hover {
+            border-color: #22d3ee;
+            color: #fff;
+            background: linear-gradient(135deg, #334155, #1e293b);
+            box-shadow: 0 0 25px rgba(34, 211, 238, 0.4);
+            transform: translateY(-50%) scale(1.05);
+        }
+        .btn-demo-icon {
+            font-size: 2rem;
+            color: #22d3ee;
+            text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .btn { font-size: 1rem; padding: 10px 20px; min-width: 200px; }
+            .hud { font-size: 0.8rem; padding: 10px; flex-direction: row; }
+            .energy-bar-container { width: 80px; height: 10px; }
+            h1 { font-size: 2rem !important; }
+            h2 { font-size: 1.2rem !important; }
+            #attack-warning { font-size: 1.5rem; top: 15%; }
+            .settings-row { flex-direction: column; gap: 5px; padding: 10px; }
+            #demo-overlay { font-size: 1.2rem; }
+            /* Adjust demo button for mobile */
+            .btn-demo { 
+                right: 20px; 
+                padding: 10px; 
+                border-radius: 15px;
+            }
+            .btn-demo-icon { font-size: 1.5rem; }
+            .btn-demo span { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="ui-layer" class="hidden">
+        <div id="attack-warning">隕石警報！</div>
+        <div id="demo-overlay" class="blink">自動演示模式 - 按任意鍵返回</div>
+        <div class="hud" id="main-hud">
+            <!-- P1 Status -->
+            <div id="p1-hud-group">
+                <div style="color:#22d3ee; text-shadow: 0 0 10px rgba(34,211,238,0.5);">P1</div>
+                <div class="energy-bar-container">
+                    <div id="p1-energy" class="energy-fill p1-color"></div>
+                </div>
+            </div>
+
+            <!-- Timer -->
+            <div style="text-align: center;">
+                <div style="font-size: 0.7rem; color: #94a3b8;">TIME</div>
+                <div id="timer-display" style="font-size: 1.5rem; color: #f8fafc;">00:00</div>
+            </div>
+
+            <!-- P2 Status -->
+            <div id="p2-hud-group" style="text-align: right; display: none;">
+                <div id="p2-name" style="color:#fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.5);">P2</div>
+                <div class="energy-bar-container" style="margin-left: auto;">
+                    <div id="p2-energy" class="energy-fill p2-color"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu -->
+    <div id="menu">
+        <h1 class="text-5xl md:text-6xl mb-2 glow-text" style="font-weight: 900; letter-spacing: 5px; text-align: center; color: #fff;">光流飛翔</h1>
+        <h2 class="text-2xl md:text-3xl mb-6 text-purple-300" style="font-weight: 300;">質數試煉 (Prime Trial)</h2>
+        
+        <div class="math-hint">
+            目標：連續收集 <b style="color:#4ade80">質數</b> 累積 Combo！<br>
+            Combo x3 以上將發動 <b style="color:#ef4444">隕石攻擊</b> 轟炸對手！
+        </div>
+
+        <!-- Auto Demo Button (Right Side) -->
+        <button class="btn-demo" onclick="startDemoMode()" title="觀看電腦對戰">
+            <div class="btn-demo-icon">📺</div>
+            <span class="font-bold tracking-widest">自動演示</span>
+        </button>
+
+        <!-- P2 Settings -->
+        <div style="margin: 15px 0; display: flex; flex-direction: column; align-items: center;">
+            <div class="settings-row">
+                <span style="color: #cbd5e1; font-weight: bold;">P2 操控:</span>
+                <div>
+                    <button id="p2-human-btn" class="toggle-btn active" onclick="setP2Mode(false)">玩家</button>
+                    <button id="p2-cpu-btn" class="toggle-btn" onclick="setP2Mode(true)">電腦</button>
+                </div>
+            </div>
+            
+            <div id="cpu-settings" class="settings-row hidden">
+                <span style="color: #cbd5e1; font-weight: bold;">電腦難度:</span>
+                <select id="cpu-diff-select" class="select-style">
+                    <option value="easy">簡單 (呆呆的)</option>
+                    <option value="medium" selected>普通 (正常的)</option>
+                    <option value="hard">困難 (數學天才)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn" onclick="startGame(1, 'none')">單人挑戰 (60秒)</button>
+        <div style="display:flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-2p" onclick="startGame(2, 'horizontal')">雙人 - 上下分屏 (橫向)</button>
+            <button class="btn btn-2p" onclick="startGame(2, 'vertical')">雙人 - 左右分屏 (直向)</button>
+        </div>
+
+        <div class="controls-hint">
+            <div class="mb-2"><b>電腦：</b> P1 (WASD) / P2 (方向鍵)</div>
+            <div class="mb-2" style="color: #4ade80;"><b>平板/手機：</b> 輕推可慢速，推底可加速</div>
+            <div style="margin-top: 10px; font-size: 0.85rem; color: #94a3b8; border-top: 1px solid #334155; padding-top: 10px;">
+                <span style="color:#4ade80; font-weight:bold;">質數 (2, 3, 5, 7, 11...)</span> = <span style="color:#4ade80">+20 能量</span><br>
+                <span style="color:#ef4444; font-weight:bold;">非質數 (1, 4, 6, 8, 9...)</span> = <span style="color:#ef4444">-30 能量</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="game-over" class="hidden">
+        <h2 id="result-title" class="text-5xl mb-4 glow-text">遊戲結束</h2>
+        <p id="result-message" class="text-2xl mb-8 text-white">...</p>
+        <button class="btn" onclick="resetToMenu()">返回主選單</button>
+    </div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // --- Math Utils ---
+    function isPrime(num) {
+        if (num <= 1) return false;
+        if (num <= 3) return true;
+        if (num % 2 === 0 || num % 3 === 0) return false;
+        for (let i = 5; i * i <= num; i += 6) {
+            if (num % i === 0 || num % (i + 2) === 0) return false;
+        }
+        return true;
+    }
+
+    // --- Game Configuration ---
+    let animationId;
+    let lastTime = 0;
+    let gameTime = 0;
+    let mode = 1; 
+    let splitType = 'none'; 
+    let isGameOver = false;
+    let isDemoMode = false;
+    
+    // Scaling
+    let gameScale = 1.0;
+    
+    // P2 Settings
+    let isP2Cpu = false;
+    let cpuDifficulty = 'medium';
+
+    // Idle Logic
+    let lastInputTime = Date.now();
+    let isInMenu = true;
+    const IDLE_TIMEOUT = 20000; 
+
+    // Entities
+    let players = [];
+    let orbs = [];
+    let meteors = [];
+    let particles = [];
+    let stars = [];
+    let nebulas = [];
+    let menuPlanes = []; 
+    
+    // Touch Logic
+    const activeTouches = new Map();
+    const joystickState = {
+        1: { x: 0, y: 0, active: false },
+        2: { x: 0, y: 0, active: false }
+    };
+    let MAX_JOYSTICK_RADIUS = 60; 
+
+    // Constants (Base values, will be scaled)
+    const BASE_PLAYER_RADIUS = 20;
+    const BASE_PLAYER_SPEED = 220; 
+    const BASE_ORB_SPEED = 110; 
+    const ENERGY_DRAIN_RATE = 5; 
+    const MAX_ENERGY = 100;
+    const GOAL_TIME_1P = 60;
+    const GOAL_TIME_2P = 300;
+
+    // Inputs
+    const keys = {};
+    window.addEventListener('keydown', handleInput);
+    window.addEventListener('keyup', (e) => keys[e.code] = false);
+    
+    function handleInput(e) {
+        lastInputTime = Date.now();
+        if (isDemoMode) {
+            resetToMenu();
+            return;
+        }
+        if (e.type === 'keydown') keys[e.code] = true;
+    }
+
+    // Touch Events
+    canvas.addEventListener('touchstart', handleTouchStart, {passive: false});
+    canvas.addEventListener('touchmove', handleTouchMove, {passive: false});
+    canvas.addEventListener('touchend', handleTouchEnd, {passive: false});
+    canvas.addEventListener('touchcancel', handleTouchEnd, {passive: false});
+    
+    // Mouse Interaction
+    window.addEventListener('mousemove', () => {
+        lastInputTime = Date.now();
+        if (isDemoMode) resetToMenu();
+    });
+    window.addEventListener('mousedown', () => {
+        lastInputTime = Date.now();
+        if (isDemoMode) resetToMenu();
+    });
+
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+    });
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        // Calculate Scale Factor based on screen width/height
+        const minDim = Math.min(canvas.width, canvas.height);
+        
+        if (minDim < 600) {
+            // Mobile
+            gameScale = 0.6;
+        } else if (minDim < 900) {
+            // Tablet
+            gameScale = 0.8;
+        } else {
+            // Desktop
+            gameScale = 1.0;
+        }
+        
+        // Adjust Joystick size
+        MAX_JOYSTICK_RADIUS = 60 * gameScale;
+
+        // Force Re-init background elements to fit new aspect ratio
+        initStars();
+        initNebulas();
+        if (isInMenu) initMenuPlanes();
+        
+        // Update player bounds if game is running
+        if(players.length > 0) setupPlayerBounds();
+        
+        // Update players existing radius immediately for responsiveness
+        players.forEach(p => p.updateSize());
+    }
+
+    // --- Idle Check ---
+    setInterval(() => {
+        if (isInMenu && !isDemoMode) {
+            if (Date.now() - lastInputTime > IDLE_TIMEOUT) {
+                startDemoMode();
+            }
+        }
+    }, 1000);
+
+    function startDemoMode() {
+        isDemoMode = true;
+        isInMenu = false; 
+        mode = 2;
+        splitType = 'horizontal'; // Default to horizontal for demo
+        
+        document.getElementById('menu').classList.add('hidden');
+        document.getElementById('ui-layer').classList.remove('hidden');
+        document.getElementById('game-over').classList.add('hidden');
+        document.getElementById('demo-overlay').style.display = 'block'; 
+
+        players = [];
+        // CPU Demo uses standard horizontal logic
+        players.push(new Player(1, '#06b6d4', {}, {x:1, y:0}, true, 'hard')); 
+        players.push(new Player(2, '#f59e0b', {}, {x:-1, y:0}, true, 'hard')); 
+        
+        document.getElementById('p2-hud-group').style.display = 'block';
+        document.getElementById('p2-name').innerText = "P2 電腦";
+
+        resizeCanvas(); // Ensure scale is correct
+        setupPlayerBounds();
+        
+        gameTime = 0;
+        orbTimer = 0;
+        orbs = [];
+        meteors = [];
+        particles = [];
+        activeTouches.clear();
+        isGameOver = false;
+        
+        lastTime = performance.now();
+        requestAnimationFrame(gameLoop);
+    }
+
+    // --- Settings UI Logic ---
+    function setP2Mode(isCpu) {
+        lastInputTime = Date.now(); 
+        isP2Cpu = isCpu;
+        const humanBtn = document.getElementById('p2-human-btn');
+        const cpuBtn = document.getElementById('p2-cpu-btn');
+        const cpuSettings = document.getElementById('cpu-settings');
+
+        if (isCpu) {
+            humanBtn.classList.remove('active');
+            cpuBtn.classList.add('active');
+            cpuSettings.classList.remove('hidden');
+        } else {
+            humanBtn.classList.add('active');
+            cpuBtn.classList.remove('active');
+            cpuSettings.classList.add('hidden');
+        }
+    }
+
+    // --- Background Graphics ---
+    function initStars() {
+        stars = [];
+        // Adjust star count based on screen area to prevent overcrowding on mobile
+        const area = canvas.width * canvas.height;
+        const count = Math.floor(area / 8000); // approx 1 star per 8000px sq
+        
+        for(let i=0; i<Math.min(150, Math.max(50, count)); i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 0.5, 
+                opacity: Math.random() * 0.8 + 0.2,
+                speed: Math.random() * 15 + 2
+            });
+        }
+    }
+
+    function initNebulas() {
+        nebulas = [];
+        const count = 5;
+        // Use the smaller dimension to determine nebula size
+        const minDim = Math.min(canvas.width, canvas.height);
+        
+        for(let i=0; i<count; i++) {
+            nebulas.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                // Responsive radius: 30% to 60% of screen min dimension
+                radius: minDim * (0.3 + Math.random() * 0.3),
+                color: Math.random() > 0.5 ? 'rgba(76, 29, 149, 0.12)' : 'rgba(30, 58, 138, 0.12)', 
+                vx: (Math.random() - 0.5) * 8, 
+                vy: (Math.random() - 0.5) * 8
+            });
+        }
+    }
+
+    // --- Menu Planes ---
+    function initMenuPlanes() {
+        menuPlanes = [];
+        // Create random ships for the menu background
+        for(let i=0; i<10; i++) { 
+            menuPlanes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 300,
+                vy: (Math.random() - 0.5) * 300,
+                // Make colors much brighter and vibrant (High Saturation, High Lightness)
+                color: `hsl(${Math.random() * 360}, 100%, 75%)`,
+                // Slightly larger scale for better visibility
+                scale: 0.8 + Math.random() * 0.7, 
+                angle: 0
+            });
+        }
+    }
+
+    function updateAndDrawMenuPlanes(dt) {
+        menuPlanes.forEach(p => {
+            // Randomly adjust direction slightly for "chaotic" flight
+            p.vx += (Math.random() - 0.5) * 10;
+            p.vy += (Math.random() - 0.5) * 10;
+            
+            // Cap speed
+            const speed = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
+            if(speed > 250) {
+                p.vx *= 0.95;
+                p.vy *= 0.95;
+            } else if (speed < 50) {
+                p.vx *= 1.05;
+                p.vy *= 1.05;
+            }
+
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+
+            // Wrap around screen
+            if(p.x < -50) p.x = canvas.width + 50;
+            if(p.x > canvas.width + 50) p.x = -50;
+            if(p.y < -50) p.y = canvas.height + 50;
+            if(p.y > canvas.height + 50) p.y = -50;
+
+            // Angle
+            p.angle = Math.atan2(p.vy, p.vx);
+
+            // Draw
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            // Apply game scale to menu planes too so they don't look huge on mobile
+            ctx.scale(p.scale * gameScale, p.scale * gameScale);
+            
+            // Stronger Glow for visibility
+            ctx.shadowBlur = 25; 
+            ctx.shadowColor = p.color;
+            ctx.fillStyle = p.color;
+
+            // Simple Ship Shape
+            ctx.beginPath();
+            ctx.moveTo(15, 0);
+            ctx.lineTo(-10, 10);
+            ctx.lineTo(-5, 0);
+            ctx.lineTo(-10, -10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Engine Glow (Bright White Core)
+            ctx.fillStyle = '#fff';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#fff';
+            ctx.beginPath();
+            ctx.arc(-5, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        });
+    }
+
+    function drawGalaxyBackground(dt) {
+        const bgGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bgGradient.addColorStop(0, '#0f172a'); 
+        bgGradient.addColorStop(1, '#020617'); 
+        ctx.fillStyle = bgGradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen'; 
+        
+        nebulas.forEach(n => {
+            if (!isGameOver || isInMenu) { 
+                n.x += n.vx * dt;
+                n.y += n.vy * dt;
+                if (n.x < -n.radius) n.x = canvas.width + n.radius;
+                if (n.x > canvas.width + n.radius) n.x = -n.radius;
+                if (n.y < -n.radius) n.y = canvas.height + n.radius;
+                if (n.y > canvas.height + n.radius) n.y = -n.radius;
+            }
+
+            const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.radius);
+            grad.addColorStop(0, n.color);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.radius, 0, Math.PI*2);
+            ctx.fill();
+        });
+        ctx.restore();
+
+        ctx.fillStyle = '#fff';
+        stars.forEach(s => {
+            if (!isGameOver || isInMenu) {
+                s.x -= s.speed * dt;
+                if (s.x < 0) s.x = canvas.width;
+            }
+            
+            ctx.globalAlpha = s.opacity;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+    }
+
+    function drawSeparators() {
+        if (mode !== 2) return;
+        
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 10]);
+        ctx.beginPath();
+
+        if (splitType === 'horizontal') {
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+        } else if (splitType === 'vertical') {
+            ctx.moveTo(canvas.width / 2, 0);
+            ctx.lineTo(canvas.width / 2, canvas.height);
+        }
+
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // --- Touch Handling ---
+    function handleTouchStart(e) {
+        e.preventDefault();
+        lastInputTime = Date.now();
+        if (isDemoMode) {
+            resetToMenu();
+            return;
+        }
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const touch = e.changedTouches[i];
+            let playerID = 1;
+            if (mode === 2) {
+                if (splitType === 'horizontal') {
+                    if (touch.clientY > canvas.height / 2) playerID = 2;
+                } else if (splitType === 'vertical') {
+                    if (touch.clientX > canvas.width / 2) playerID = 2;
+                }
+            }
+            if (playerID === 2 && isP2Cpu) continue;
+
+            activeTouches.set(touch.identifier, {
+                startX: touch.clientX, startY: touch.clientY,
+                currentX: touch.clientX, currentY: touch.clientY,
+                playerID: playerID
+            });
+            updateJoystickState(playerID, 0, 0);
+        }
+    }
+
+    function handleTouchMove(e) {
+        e.preventDefault();
+        lastInputTime = Date.now();
+        if (isDemoMode) return; 
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const touch = e.changedTouches[i];
+            const data = activeTouches.get(touch.identifier);
+            if (data) {
+                data.currentX = touch.clientX;
+                data.currentY = touch.clientY;
+                const dx = data.currentX - data.startX;
+                const dy = data.currentY - data.startY;
+                updateJoystickState(data.playerID, dx, dy);
+            }
+        }
+    }
+
+    function handleTouchEnd(e) {
+        e.preventDefault();
+        lastInputTime = Date.now();
+        if (isDemoMode) return;
+
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            const touch = e.changedTouches[i];
+            const data = activeTouches.get(touch.identifier);
+            if (data) {
+                joystickState[data.playerID].x = 0;
+                joystickState[data.playerID].y = 0;
+                joystickState[data.playerID].active = false;
+                activeTouches.delete(touch.identifier);
+            }
+        }
+    }
+
+    function updateJoystickState(playerID, dx, dy) {
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const deadzone = 5; 
+        if (dist < deadzone) {
+            joystickState[playerID].x = 0;
+            joystickState[playerID].y = 0;
+            joystickState[playerID].active = false;
+            return;
+        }
+        const clampedDist = Math.min(dist, MAX_JOYSTICK_RADIUS);
+        const magnitude = clampedDist / MAX_JOYSTICK_RADIUS;
+        const dirX = dx / dist;
+        const dirY = dy / dist;
+        joystickState[playerID].x = dirX * magnitude;
+        joystickState[playerID].y = dirY * magnitude;
+        joystickState[playerID].active = true;
+    }
+
+    // --- Classes ---
+
+    class Player {
+        constructor(id, color, controls, facing, isCpu = false, difficulty = 'medium') {
+            this.id = id;
+            this.color = color;
+            this.controls = controls;
+            // facing is now a vector {x, y}
+            this.facing = facing; 
+            
+            // Initial Radius based on current scale
+            this.radius = BASE_PLAYER_RADIUS * gameScale;
+            
+            this.energy = MAX_ENERGY;
+            this.alive = true;
+            this.x = 0;
+            this.y = 0;
+            this.minX = 0; this.maxX = 0;
+            this.minY = 0; this.maxY = 0;
+            this.trailTimer = 0;
+            this.combo = 0;
+            this.bounds = {minX:0, maxX:0, minY:0, maxY:0};
+            
+            this.isCpu = isCpu;
+            this.difficulty = difficulty;
+            this.aiTarget = null;
+            this.aiTimer = 0;
+        }
+        
+        updateSize() {
+            this.radius = BASE_PLAYER_RADIUS * gameScale;
+        }
+
+        resetPosition() {
+            // Logic for start position based on facing vector
+            const cx = (this.bounds.minX + this.bounds.maxX) / 2;
+            const cy = (this.bounds.minY + this.bounds.maxY) / 2;
+
+            if (this.facing.y !== 0) {
+                // Vertical flight (facing Up or Down)
+                this.x = cx;
+                // If facing up (-1), start at bottom. If facing down (1), start at top.
+                this.y = this.facing.y === -1 ? this.bounds.maxY - 100 : this.bounds.minY + 100;
+            } else {
+                // Horizontal flight
+                this.y = cy;
+                this.x = this.facing.x === 1 ? this.bounds.minX + 100 : this.bounds.maxX - 100;
+            }
+            // Update bound ref
+            this.bounds = {minX: this.minX, maxX: this.maxX, minY: this.minY, maxY: this.maxY};
+        }
+
+        getAIInput(dt) {
+            this.aiTimer += dt;
+            
+            let myOrbs = orbs.filter(o => o.targetPlayerId === this.id && !o.markedForDeletion);
+            let myMeteors = meteors.filter(m => m.targetPlayerId === this.id && !m.markedForDeletion);
+
+            let targetOrb = null;
+            // Scale vision range so AI doesn't see too far on small screens
+            let baseVision = this.difficulty === 'easy' ? 400 : (this.difficulty === 'medium' ? 600 : 2000);
+            let visionRange = baseVision * gameScale;
+
+            // Distance calculation needs to account for 2D nature
+            let primes = myOrbs.filter(o => {
+                let d = Math.sqrt(Math.pow(o.x - this.x, 2) + Math.pow(o.y - this.y, 2));
+                if(d > visionRange) return false;
+                if (this.difficulty === 'easy' && !o.isPrime && Math.random() < 0.01) return true;
+                return o.isPrime;
+            });
+            
+            // Sort by distance
+            primes.sort((a, b) => {
+                let da = Math.sqrt(Math.pow(a.x - this.x, 2) + Math.pow(a.y - this.y, 2));
+                let db = Math.sqrt(Math.pow(b.x - this.x, 2) + Math.pow(b.y - this.y, 2));
+                return da - db;
+            });
+            
+            if(primes.length > 0) targetOrb = primes[0];
+
+            let threats = [...myMeteors];
+            if (this.difficulty !== 'easy') {
+                threats = threats.concat(myOrbs.filter(o => !o.isPrime));
+            }
+            
+            let avoidVector = {x:0, y:0};
+            let threatDetected = false;
+
+            threats.forEach(t => {
+                let dx = this.x - t.x;
+                let dy = this.y - t.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                let avoidDist = (this.difficulty === 'hard' ? 150 : 100) * gameScale;
+
+                if (dist < avoidDist) {
+                    avoidVector.x += dx / dist; 
+                    avoidVector.y += dy / dist;
+                    threatDetected = true;
+                }
+            });
+
+            let moveX = 0;
+            let moveY = 0;
+
+            if (threatDetected) {
+                moveX = avoidVector.x;
+                moveY = avoidVector.y;
+            } else if (targetOrb) {
+                let dx = targetOrb.x - this.x;
+                let dy = targetOrb.y - this.y;
+                if (this.difficulty === 'easy') {
+                    // Add noise relative to movement axis
+                    if(this.facing.x !== 0) dy += (Math.random() - 0.5) * 50;
+                    else dx += (Math.random() - 0.5) * 50;
+                }
+                let len = Math.sqrt(dx*dx + dy*dy);
+                moveX = dx / len;
+                moveY = dy / len;
+            } else {
+                // Return to center
+                let cx = (this.bounds.minX + this.bounds.maxX) / 2;
+                let cy = (this.bounds.minY + this.bounds.maxY) / 2;
+                
+                // If facing horizontal, center Y. If facing vertical, center X.
+                if (this.facing.x !== 0) {
+                    if (Math.abs(this.y - cy) > 50) moveY = (cy - this.y) > 0 ? 1 : -1;
+                } else {
+                    if (Math.abs(this.x - cx) > 50) moveX = (cx - this.x) > 0 ? 1 : -1;
+                }
+            }
+            return {x: moveX, y: moveY};
+        }
+
+        update(dt) {
+            if (!this.alive) return;
+
+            let dx = 0, dy = 0;
+
+            if (this.isCpu) {
+                let aiInput = this.getAIInput(dt);
+                dx = aiInput.x;
+                dy = aiInput.y;
+            } else {
+                if (keys[this.controls.up]) dy -= 1;
+                if (keys[this.controls.down]) dy += 1;
+                if (keys[this.controls.left]) dx -= 1;
+                if (keys[this.controls.right]) dx += 1;
+                
+                if (dx !== 0 || dy !== 0) {
+                    const len = Math.sqrt(dx*dx + dy*dy);
+                    dx /= len; dy /= len;
+                }
+
+                const joy = joystickState[this.id];
+                if (joy && joy.active) {
+                    dx = joy.x; dy = joy.y;
+                }
+            }
+
+            // Apply Scaled Speed
+            const currentSpeed = BASE_PLAYER_SPEED * gameScale;
+            this.x += dx * currentSpeed * dt;
+            this.y += dy * currentSpeed * dt;
+
+            this.x = Math.max(this.minX + this.radius, Math.min(this.maxX - this.radius, this.x));
+            this.y = Math.max(this.minY + this.radius, Math.min(this.maxY - this.radius, this.y));
+
+            this.energy -= ENERGY_DRAIN_RATE * dt;
+            if (this.energy <= 0) {
+                this.energy = 0;
+                this.die();
+            }
+
+            this.trailTimer += dt;
+            if (this.trailTimer > 0.05) {
+                // Trail position depends on facing vector
+                const trailX = this.x - (this.radius * this.facing.x * 1.5); 
+                const trailY = this.y - (this.radius * this.facing.y * 1.5);
+                createParticle(trailX, trailY, this.color, 
+                    -200 * this.facing.x * gameScale, 
+                    -200 * this.facing.y * gameScale, 
+                    8 * gameScale);
+                this.trailTimer = 0;
+            }
+        }
+
+        draw() {
+            if (!this.alive) return;
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            
+            // Rotation based on facing vector
+            // Standard ship points Right (0 deg)
+            const angle = Math.atan2(this.facing.y, this.facing.x);
+            ctx.rotate(angle);
+            ctx.scale(gameScale, gameScale); 
+
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = this.color;
+            ctx.fillStyle = this.color;
+
+            // Draw shape (using standard sizing, scaled by ctx.scale)
+            ctx.beginPath();
+            ctx.moveTo(20, 0); ctx.lineTo(-15, 15); ctx.lineTo(-10, 0); ctx.lineTo(-15, -15);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(-5, 0, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            
+            ctx.fillStyle = "rgba(255,255,255,0.5)";
+            const fontSize = Math.max(10, 12 * gameScale);
+            ctx.font = `${fontSize}px Arial`;
+            ctx.textAlign = "center";
+            if (mode === 2) {
+                let label = `P${this.id}`;
+                if (this.isCpu) label += " (CPU)";
+                ctx.fillText(label, 0, -30 * gameScale);
+            }
+
+            if (this.combo >= 2) {
+                ctx.fillStyle = "#fbbf24";
+                ctx.font = `bold ${14 * gameScale}px Arial`;
+                ctx.shadowColor = "#fbbf24";
+                ctx.shadowBlur = 10;
+                ctx.fillText(`Combo x${this.combo}`, 0, 40 * gameScale);
+            }
+            ctx.restore();
+        }
+
+        addEnergy(amount) {
+            this.energy += amount;
+            if (this.energy > MAX_ENERGY) this.energy = MAX_ENERGY;
+            if (this.energy <= 0) {
+                this.energy = 0;
+                this.die();
+            }
+        }
+
+        die() {
+            this.alive = false;
+            for(let i=0; i<30; i++) {
+                createParticle(this.x, this.y, this.color, (Math.random()-0.5)*400*gameScale, (Math.random()-0.5)*400*gameScale, (Math.random()*20+5)*gameScale);
+            }
+            checkGameEnd();
+        }
+    }
+
+    class Orb {
+        constructor(targetPlayer, spawnBounds) {
+            this.radius = (18 + Math.random() * 20) * gameScale;
+            this.fontSize = Math.floor(this.radius * 0.9);
+            this.targetPlayerId = targetPlayer.id;
+            
+            const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+            
+            if (Math.random() < 0.45) {
+                this.number = primes[Math.floor(Math.random() * primes.length)];
+                this.isPrime = true;
+            } else {
+                let num;
+                do { num = Math.floor(Math.random() * 99) + 1; } while (isPrime(num));
+                this.number = num;
+                this.isPrime = false;
+            }
+
+            this.markedForDeletion = false;
+            this.speed = (BASE_ORB_SPEED + Math.random() * 50) * gameScale;
+            
+            const hue = Math.floor(Math.random() * 360);
+            this.color = `hsl(${hue}, 100%, 60%)`;
+            this.textColor = '#000';
+
+            // Movement logic based on target player facing
+            this.moveDir = { x: -targetPlayer.facing.x, y: -targetPlayer.facing.y };
+            
+            // Drift is perpendicular
+            this.drift = ((Math.random() - 0.5) * 60) * gameScale; 
+
+            // Spawn Logic
+            if (this.moveDir.x !== 0) {
+                // Horizontal Movement
+                this.x = this.moveDir.x < 0 ? spawnBounds.maxX + 40 : spawnBounds.minX - 40;
+                this.y = Math.random() * (spawnBounds.maxY - spawnBounds.minY - 100) + spawnBounds.minY + 50;
+            } else {
+                // Vertical Movement (e.g. Player Up (0,-1) -> Orb Down (0,1))
+                this.x = Math.random() * (spawnBounds.maxX - spawnBounds.minX - 100) + spawnBounds.minX + 50;
+                this.y = this.moveDir.y < 0 ? spawnBounds.maxY + 40 : spawnBounds.minY - 40;
+            }
+        }
+
+        update(dt) {
+            this.x += this.speed * this.moveDir.x * dt;
+            this.y += this.speed * this.moveDir.y * dt;
+            
+            // Apply Drift
+            if (this.moveDir.x !== 0) {
+                this.y += this.drift * dt;
+            } else {
+                this.x += this.drift * dt;
+            }
+            
+            // Deletion Check
+            if (this.x < -60 || this.x > canvas.width + 60 || this.y < -60 || this.y > canvas.height + 60) {
+                this.markedForDeletion = true;
+            }
+        }
+
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = this.color;
+            ctx.fillStyle = this.color;
+            
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = this.textColor; 
+            ctx.font = `bold ${this.fontSize}px Arial`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(this.number, 0, 2); 
+
+            ctx.restore();
+        }
+    }
+
+    class Meteor {
+        constructor(targetPlayer, spawnBounds) {
+            this.radius = (45 + Math.random() * 15) * gameScale;
+            this.targetPlayerId = targetPlayer.id;
+            this.damage = 40;
+            // High speed: 400 ~ 600 (Much faster than orbs)
+            this.speed = (400 + Math.random() * 200) * gameScale; 
+            
+            // Vector based movement
+            this.moveDir = { x: -targetPlayer.facing.x, y: -targetPlayer.facing.y };
+            
+            // Drift is perpendicular (Same logic as Orb but faster drift)
+            this.drift = ((Math.random() - 0.5) * 100) * gameScale; 
+
+            // Spawn Logic
+            if (this.moveDir.x !== 0) {
+                this.x = this.moveDir.x < 0 ? spawnBounds.maxX + 150 : spawnBounds.minX - 150;
+                this.y = Math.random() * (spawnBounds.maxY - spawnBounds.minY - this.radius*2) + spawnBounds.minY + this.radius;
+            } else {
+                this.x = Math.random() * (spawnBounds.maxX - spawnBounds.minX - this.radius*2) + spawnBounds.minX + this.radius;
+                this.y = this.moveDir.y < 0 ? spawnBounds.maxY + 150 : spawnBounds.minY - 150;
+            }
+            
+            this.angle = 0;
+            this.spinSpeed = (Math.random() - 0.5) * 5;
+            this.markedForDeletion = false;
+            this.trailTimer = 0;
+
+            this.vertices = [];
+            const segments = 12; 
+            for (let i = 0; i < segments; i++) {
+                this.vertices.push(this.radius * (0.8 + Math.random() * 0.4));
+            }
+        }
+        
+        update(dt) {
+            // Linear Movement + Drift (Same as Orb logic)
+            this.x += this.speed * this.moveDir.x * dt;
+            this.y += this.speed * this.moveDir.y * dt;
+            
+            // Apply Drift
+            if (this.moveDir.x !== 0) {
+                this.y += this.drift * dt;
+            } else {
+                this.x += this.drift * dt;
+            }
+
+            this.angle += this.spinSpeed * dt;
+            
+            this.trailTimer += dt;
+            if (this.trailTimer > 0.01) { // Faster particles for high speed
+                 // Fire Trail
+                 createParticle(this.x, this.y, '#f97316', 
+                    this.speed * -this.moveDir.x * 0.5, 
+                    this.speed * -this.moveDir.y * 0.5, 
+                    20 * gameScale);
+                 this.trailTimer = 0;
+            }
+
+            if (this.x < -160 || this.x > canvas.width + 160 || this.y < -160 || this.y > canvas.height + 160) {
+                this.markedForDeletion = true;
+            }
+        }
+
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            
+            ctx.shadowBlur = 40;
+            ctx.shadowColor = '#ea580c'; 
+
+            const grad = ctx.createRadialGradient(0, 0, this.radius * 0.2, 0, 0, this.radius);
+            grad.addColorStop(0, '#fef08a'); 
+            grad.addColorStop(0.4, '#f97316'); 
+            grad.addColorStop(0.8, '#7f1d1d'); 
+            grad.addColorStop(1, '#290e06'); 
+
+            ctx.fillStyle = grad;
+            
+            ctx.beginPath();
+            const step = (Math.PI * 2) / this.vertices.length;
+            this.vertices.forEach((r, i) => {
+                const theta = i * step;
+                const px = Math.cos(theta) * r;
+                const py = Math.sin(theta) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.shadowBlur = 0; 
+            ctx.strokeStyle = 'rgba(255, 200, 100, 0.2)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+    }
+
+    function createParticle(x, y, color, vx, vy, size) {
+        particles.push({x, y, color, vx, vy, size, life: 1.0});
+    }
+
+    function updateParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt * 2.0;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+    }
+
+    function drawParticles() {
+        particles.forEach(p => {
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI*2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        });
+    }
+    
+    function drawTouchControls() {
+        activeTouches.forEach(touch => {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.arc(touch.startX, touch.startY, MAX_JOYSTICK_RADIUS, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            const dx = touch.currentX - touch.startX;
+            const dy = touch.currentY - touch.startY;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            const clampedDist = Math.min(dist, MAX_JOYSTICK_RADIUS);
+            
+            let knobX = touch.startX;
+            let knobY = touch.startY;
+            
+            if (dist > 0) {
+                knobX += (dx / dist) * clampedDist;
+                knobY += (dy / dist) * clampedDist;
+            }
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.beginPath();
+            ctx.arc(knobX, knobY, 20 * gameScale, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        });
+    }
+
+    // --- Game Logic ---
+
+    function setupPlayerBounds() {
+        if (players.length === 0) return;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        if (mode === 1) {
+            players[0].minX = 0; players[0].maxX = w;
+            players[0].minY = 0; players[0].maxY = h;
+        } 
+        else if (mode === 2) {
+            if (splitType === 'horizontal') {
+                players[0].minX = 0; players[0].maxX = w;
+                players[0].minY = 0; players[0].maxY = h/2;
+                
+                players[1].minX = 0; players[1].maxX = w;
+                players[1].minY = h/2; players[1].maxY = h;
+            } 
+            else if (splitType === 'vertical') {
+                players[0].minX = 0; players[0].maxX = w/2;
+                players[0].minY = 0; players[0].maxY = h;
+
+                players[1].minX = w/2; players[1].maxX = w;
+                players[1].minY = 0; players[1].maxY = h;
+            }
+        }
+        players[0].resetPosition();
+        if(players[1]) players[1].resetPosition();
+    }
+
+    function showWarning(text) {
+        const el = document.getElementById('attack-warning');
+        el.innerText = text;
+        el.style.display = 'block';
+        el.style.opacity = '1';
+        
+        setTimeout(() => {
+            el.style.display = 'none';
+        }, 1500);
+    }
+
+    function triggerAttack(attackerId, combo) {
+        if (mode !== 2) return;
+        
+        const count = Math.floor((combo - 1) / 2);
+        if (count < 1) return;
+
+        const targetId = attackerId === 1 ? 2 : 1;
+        const targetPlayer = players.find(p => p.id === targetId);
+        
+        if (targetPlayer && targetPlayer.alive) {
+            showWarning(`P${attackerId} 發動隕石攻擊！ x${count}`);
+            
+            for(let i=0; i<count; i++) {
+                setTimeout(() => {
+                     if (!isGameOver && targetPlayer.alive) {
+                         meteors.push(new Meteor(targetPlayer, targetPlayer.bounds));
+                     }
+                }, i * 300);
+            }
+        }
+    }
+
+    let orbTimer = 0;
+
+    function startGame(selectedMode, selectedSplit) {
+        mode = selectedMode;
+        splitType = selectedSplit;
+        
+        cpuDifficulty = document.getElementById('cpu-diff-select').value;
+
+        document.getElementById('menu').classList.add('hidden');
+        document.getElementById('ui-layer').classList.remove('hidden');
+        document.getElementById('game-over').classList.add('hidden');
+        document.getElementById('demo-overlay').style.display = 'none';
+        
+        isInMenu = false;
+        isDemoMode = false;
+
+        players = [];
+        // P1 Vector based on mode
+        let p1Vec = {x:1, y:0};
+        if(mode === 2 && splitType === 'vertical') p1Vec = {x:0, y:-1}; // Face UP
+        
+        players.push(new Player(1, '#06b6d4', {up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD'}, p1Vec));
+        
+        if (mode === 2) {
+            let p2Vec = {x:-1, y:0};
+            if(splitType === 'vertical') p2Vec = {x:0, y:-1}; // Face UP
+
+            players.push(new Player(2, '#f59e0b', {up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight'}, p2Vec, isP2Cpu, cpuDifficulty));
+            document.getElementById('p2-hud-group').style.display = 'block';
+            
+            const p2Name = isP2Cpu ? `P2 電腦 (${getDiffName(cpuDifficulty)})` : "P2";
+            document.getElementById('p2-name').innerText = p2Name;
+        } else {
+            document.getElementById('p2-hud-group').style.display = 'none';
+        }
+
+        resizeCanvas();
+        setupPlayerBounds();
+        
+        gameTime = 0;
+        orbTimer = 0;
+        orbs = [];
+        meteors = [];
+        particles = [];
+        activeTouches.clear();
+        joystickState[1].active = false; joystickState[1].x = 0; joystickState[1].y = 0;
+        joystickState[2].active = false; joystickState[2].x = 0; joystickState[2].y = 0;
+        isGameOver = false;
+        
+        lastTime = performance.now();
+        requestAnimationFrame(gameLoop);
+    }
+    
+    function getDiffName(diff) {
+        if (diff === 'easy') return '簡單';
+        if (diff === 'hard') return '困難';
+        return '普通';
+    }
+
+    function spawnOrbs(dt) {
+        orbTimer -= dt;
+        if (orbTimer <= 0) {
+            orbTimer = 0.9 - Math.min(0.5, gameTime / 200);
+
+            const p1Bounds = players[0].bounds;
+            orbs.push(new Orb(players[0], p1Bounds));
+
+            if (mode === 2) {
+                const p2Bounds = players[1].bounds;
+                orbs.push(new Orb(players[1], p2Bounds));
+            }
+        }
+    }
+
+    function checkCollisions() {
+        players.forEach(p => {
+            if (!p.alive) return;
+            
+            orbs.forEach(o => {
+                if (o.markedForDeletion) return;
+                if (mode === 2 && o.targetPlayerId !== p.id) return;
+
+                const dx = p.x - o.x;
+                const dy = p.y - o.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (dist < p.radius + o.radius) {
+                    o.markedForDeletion = true;
+                    if (o.isPrime) {
+                        p.addEnergy(20);
+                        p.combo++; 
+                        createParticle(o.x, o.y, o.color, 0, 0, 20 * gameScale); 
+                        
+                        if (mode === 2 && p.combo >= 3) {
+                            triggerAttack(p.id, p.combo);
+                        }
+                    } else {
+                        p.addEnergy(-30);
+                        p.combo = 0; 
+                        createParticle(o.x, o.y, '#ef4444', 0, 0, 20 * gameScale); 
+                    }
+                }
+            });
+            
+            meteors.forEach(m => {
+                if (m.markedForDeletion) return;
+                if (m.targetPlayerId !== p.id) return;
+                
+                const dx = p.x - m.x;
+                const dy = p.y - m.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                
+                if (dist < p.radius + m.radius) {
+                    m.markedForDeletion = true;
+                    p.addEnergy(-50); 
+                    p.combo = 0; 
+                    createParticle(m.x, m.y, '#f97316', 0, 0, 40 * gameScale);
+                }
+            });
+        });
+    }
+
+    function checkGameEnd() {
+        if (isGameOver) return;
+        const activePlayers = players.filter(p => p.alive);
+
+        if (mode === 1) {
+            if (activePlayers.length === 0) endGame(false, "能量耗盡！請加強質數識別能力。");
+            else if (gameTime >= GOAL_TIME_1P) endGame(true, "任務完成！質數飛行大師。");
+        } else {
+            if (activePlayers.length === 0) endGame(false, "雙方皆墜毀！");
+            else if (activePlayers.length === 1 && players.length === 2) {
+                if (isP2Cpu || isDemoMode) {
+                    if (activePlayers[0].id === 1) endGame(true, "P1 獲勝！");
+                    else endGame(false, "P2 獲勝！");
+                } else {
+                    endGame(true, `生存者：${activePlayers[0].id === 1 ? 'P1 藍色' : 'P2 橘色'} 獲勝！`);
+                }
+            }
+            else if (gameTime >= GOAL_TIME_2P) endGame(true, "雙人共生！完美達成 300 秒。");
+        }
+    }
+
+    function endGame(victory, message) {
+        if (isDemoMode) {
+            resetToMenu();
+            return;
+        }
+        
+        isGameOver = true;
+        activeTouches.clear();
+        setTimeout(() => {
+            document.getElementById('ui-layer').classList.add('hidden');
+            document.getElementById('game-over').classList.remove('hidden');
+            document.getElementById('result-title').innerText = victory ? "勝利！" : "失敗";
+            document.getElementById('result-title').style.color = victory ? "#4ade80" : "#ef4444";
+            document.getElementById('result-message').innerText = message;
+        }, 800);
+    }
+
+    function resetToMenu() {
+        isGameOver = true; 
+        isInMenu = true;
+        isDemoMode = false;
+        lastInputTime = Date.now(); 
+        
+        document.getElementById('game-over').classList.add('hidden');
+        document.getElementById('ui-layer').classList.add('hidden');
+        document.getElementById('demo-overlay').style.display = 'none';
+        document.getElementById('menu').classList.remove('hidden');
+        
+        initMenuPlanes(); 
+        resizeCanvas(); // Ensure initial size calculation
+        
+        requestAnimationFrame(menuLoop);
+    }
+    
+    function menuLoop(timestamp) {
+        if (!isInMenu) return; 
+        const dt = 0.016; 
+        
+        if(stars.length === 0) initStars();
+        if(nebulas.length === 0) initNebulas();
+        if(menuPlanes.length === 0) initMenuPlanes();
+        
+        drawGalaxyBackground(dt);
+        updateAndDrawMenuPlanes(dt); 
+        
+        requestAnimationFrame(menuLoop);
+    }
+
+    function updateUI() {
+        const mins = Math.floor(gameTime / 60);
+        const secs = Math.floor(gameTime % 60);
+        document.getElementById('timer-display').innerText = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+        if (players[0]) {
+            const pct = Math.max(0, (players[0].energy / MAX_ENERGY) * 100);
+            document.getElementById('p1-energy').style.width = `${pct}%`;
+        }
+        if (players[1]) {
+            const pct = Math.max(0, (players[1].energy / MAX_ENERGY) * 100);
+            document.getElementById('p2-energy').style.width = `${pct}%`;
+        }
+    }
+
+    function gameLoop(timestamp) {
+        if (isInMenu) return; 
+        if (isGameOver && particles.length === 0 && !isDemoMode) return;
+
+        const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+        lastTime = timestamp;
+
+        if (!isGameOver) {
+            gameTime += dt;
+            spawnOrbs(dt);
+            players.forEach(p => p.update(dt));
+            orbs.forEach(o => o.update(dt));
+            meteors.forEach(m => m.update(dt));
+            checkCollisions();
+            checkGameEnd();
+        }
+
+        updateParticles(dt);
+        orbs = orbs.filter(o => !o.markedForDeletion);
+        meteors = meteors.filter(m => !m.markedForDeletion);
+
+        drawGalaxyBackground(dt);
+        
+        if (!isInMenu) { 
+            drawSeparators();
+            drawTouchControls();
+            drawParticles();
+            orbs.forEach(o => o.draw());
+            meteors.forEach(m => m.draw());
+            players.forEach(p => p.draw());
+            updateUI();
+        }
+
+        animationId = requestAnimationFrame(gameLoop);
+    }
+
+    resizeCanvas();
+    initStars();
+    initNebulas();
+    initMenuPlanes();
+    resetToMenu(); 
+
+</script>
+</body>
+</html>
