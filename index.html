@@ -537,10 +537,13 @@ input, select { font-family: inherit; }
         <div id="go-stars-row" class="go-stars-row hidden"></div>
       </div>
       <div style="text-align:right;">
-        <div style="font-size:12px; color:#94a3b8; font-weight:800;">本局得分</div>
+        <div id="go-score-label" style="font-size:12px; color:#94a3b8; font-weight:800;">本局得分</div>
         <div id="go-big-score" style="font-size:38px; font-weight:900; color:#4ade80; line-height:1;">0</div>
+        <div id="go-score-sub" style="font-size:12px; color:#fde047; font-weight:800; margin-top:4px; display:none;"></div>
       </div>
     </div>
+
+    <div id="go-campaign-bar" class="hidden" style="margin-bottom:12px; padding:10px 14px; border-radius:14px; background:rgba(56,189,248,0.14); border:1.5px solid rgba(56,189,248,0.45); color:#e0f2fe; font-size:13.5px; font-weight:800; line-height:1.55;"></div>
 
     <div class="go-grid">
       <div>
@@ -765,8 +768,8 @@ const STAGES = [
     enemyTypes: ['spread', 'laser', 'lightning'], maxEnemies: 3, squadSize: 2, spreadCount: 5, enemyInterval: 11.5,
     sieveWave: false, fogOrbs: false, blackholePulse: true, twinBoost: false, trickyBias: 0.45,
     star3Score: 2900,
-    desc: '突破 100（101~113）＋黑洞引力！⚡ 閃電戰機登場，三型敵機混合編隊空戰！',
-    bossLabel: '👾 330/385 · 🔴🟣⚡三型'
+    desc: '突破 100（101~113）＋雙黑洞重力井！⚡ 閃電戰機登場，三型敵機混合編隊空戰！',
+    bossLabel: '👾 330/385 · 🌀雙黑洞'
   },
   {
     id: 6, name: '質數聖殿', rangeLabel: '1 ~ 150', minNum: 1, maxNum: 150,
@@ -775,8 +778,8 @@ const STAGES = [
     enemyTypes: ['spread', 'laser', 'lightning'], maxEnemies: 4, squadSize: 3, spreadCount: 5, enemyInterval: 11,
     sieveWave: true, fogOrbs: true, blackholePulse: true, twinBoost: true, trickyBias: 0.52,
     star3Score: 3600,
-    desc: '終極三機聯隊（🔴散彈＋🟣雷射＋⚡閃電）護衛二段魔王 462→546！',
-    bossLabel: '👾 462→546 · 三機聯隊'
+    desc: '終極三機聯隊＋雙黑洞護衛二段魔王 462→546！通關即以 6 關累計總分登錄高分榜！',
+    bossLabel: '👾 462→546 · 三機＋雙黑洞'
   }
 ];
 
@@ -1868,6 +1871,28 @@ let lastSavedEntryId = null;
 let lastSavedBoardKey = 'trial';
 let playerNameCache = localStorage.getItem('prime_flight_player_name') || '光流主廚';
 
+// 星際闖關 6 關累計總分狀態（第 1~5 關累加，通關第 6 關後統一寫入高分榜）
+let campaignRun = { stages: {}, submitted: false };
+function resetCampaignRun() {
+  campaignRun = { stages: {}, submitted: false };
+}
+function getCampaignTotals(excludeStageId = null) {
+  let score = 0, time = 0, bosses = 0, primes = 0, attempts = 0, stars = 0, count = 0;
+  for (const [sidStr, st] of Object.entries(campaignRun.stages)) {
+    const sid = Number(sidStr);
+    if (excludeStageId !== null && sid === excludeStageId) continue;
+    score += st.score;
+    time += st.time;
+    bosses += st.bosses;
+    primes += st.primes;
+    attempts += st.attempts;
+    stars += st.stars;
+    count++;
+  }
+  const acc = attempts === 0 ? 100 : Math.round((primes / attempts) * 100);
+  return { score, time, bosses, primes, attempts, acc, stars, count };
+}
+
 let players = [];
 let orbs = [];
 let meteors = [];
@@ -2151,7 +2176,10 @@ class Player {
 
   addScore(pts) {
     this.score = Math.max(0, this.score + Math.round(pts));
-    if (this.id === 1 && !isDemoMode && prevBestScore > 0 && !recordBroken && this.score > prevBestScore) {
+    const liveCompare = (gameMode === 'trial' && currentStage)
+      ? (getCampaignTotals(currentStage.id).score + this.score)
+      : this.score;
+    if (this.id === 1 && !isDemoMode && prevBestScore > 0 && !recordBroken && liveCompare > prevBestScore) {
       recordBroken = true;
       SFX.fanfare();
       showBanner(`🎉 恭喜刷新最高紀錄！（原紀錄 ${prevBestScore} 分）`, 'gold');
@@ -2243,14 +2271,14 @@ class Player {
       if (j && j.active) { dx = j.x; dy = j.y; }
     }
 
-    // 黑洞引力拉扯（雙人互坑技能）
+    // 黑洞引力拉扯（支援雙黑洞交叉引力！）
     hazards.forEach(hz => {
       if (hz.targetId === this.id && hz.type === 'blackhole') {
         const hx = hz.x - this.x, hy = hz.y - this.y;
         const hd = Math.hypot(hx, hy) || 1;
-        if (hd < 290 * gameScale) {
-          this.x += (hx / hd) * 95 * gameScale * dt;
-          this.y += (hy / hd) * 95 * gameScale * dt;
+        if (hd < 275 * gameScale && hd > 14) {
+          this.x += (hx / hd) * 88 * gameScale * dt;
+          this.y += (hy / hd) * 88 * gameScale * dt;
         }
       }
     });
@@ -3125,7 +3153,11 @@ window.toggleFreeUnlock = function() {
 function renderStageSelect() {
   const prog = loadProgress();
   const total = getTotalStars();
-  document.getElementById('stage-progress-sub').textContent = `已收集：⭐ ${total} / ${STAGES.length * 3} 顆星（點選任一已解鎖關卡出發！）`;
+  const runTot = !campaignRun.submitted ? getCampaignTotals() : { count: 0, score: 0 };
+  const runHint = runTot.count > 0
+    ? ` · 🚀 目前累計 ${runTot.score} 分（已完成 ${runTot.count}/${STAGES.length} 關，通關第 6 關即登錄高分榜！）`
+    : '（從第 1 關連闖至第 6 關，累計總分登錄高分榜！）';
+  document.getElementById('stage-progress-sub').textContent = `已收集：⭐ ${total} / ${STAGES.length * 3} 顆星${runHint}`;
   const fBtn = document.getElementById('btn-free-unlock');
   fBtn.classList.toggle('active', prog.freeUnlock);
   fBtn.textContent = prog.freeUnlock ? '🔓 自由選關：開啟' : '🔒 依序解鎖中';
@@ -3230,6 +3262,10 @@ window.startGame = function(selectedMode, selectedSplit = 'none', demo = false, 
     currentStageId = stageId || currentStageId || 1;
     currentStage = STAGES.find(s => s.id === currentStageId) || STAGES[0];
     trialLimit = currentStage.duration;
+    // 從第 1 關起跑或上一輪全破送榜後，開啟全新累計紀錄
+    if (!demo && (currentStage.id === 1 || campaignRun.submitted)) {
+      resetCampaignRun();
+    }
   } else {
     currentStage = null;
     trialLimit = 60;
@@ -3246,7 +3282,7 @@ window.startGame = function(selectedMode, selectedSplit = 'none', demo = false, 
   itemTimer = 13;
   sieveTimer = 9.5;
   enemyTimer = (currentStage && currentStage.enemyTypes) ? 6.5 : 20;
-  bhPulseTimer = 13;
+  bhPulseTimer = (currentStage && currentStage.id === 5) ? 6.0 : ((currentStage && currentStage.id === 6) ? 7.5 : 22);
   bossCooldown = 34;
   trialBossSpawned = false;
   screenShake = 0;
@@ -3387,6 +3423,36 @@ function spawnSieveWave(p) {
   }
 }
 
+function spawnBlackHoles(targetPlayer, count = 1, ttl = 5.4) {
+  if (!targetPlayer || !targetPlayer.alive) return;
+  const b = targetPlayer.bounds;
+  const w = b.maxX - b.minX;
+  const h = b.maxY - b.minY;
+  // 移除該玩家舊黑洞，避免同時堆疊超過 2 顆造成無法閃避
+  hazards = hazards.filter(hz => !(hz.targetId === targetPlayer.id && hz.type === 'blackhole'));
+
+  if (count >= 2) {
+    const diag = Math.random() < 0.5;
+    const p1 = {
+      type: 'blackhole', targetId: targetPlayer.id, ttl, maxTtl: ttl, spinDir: 1,
+      x: b.minX + w * (0.34 + Math.random() * 0.12),
+      y: b.minY + h * (diag ? (0.25 + Math.random() * 0.11) : (0.64 + Math.random() * 0.11))
+    };
+    const p2 = {
+      type: 'blackhole', targetId: targetPlayer.id, ttl, maxTtl: ttl, spinDir: -1,
+      x: b.minX + w * (0.55 + Math.random() * 0.12),
+      y: b.minY + h * (diag ? (0.64 + Math.random() * 0.11) : (0.25 + Math.random() * 0.11))
+    };
+    hazards.push(p1, p2);
+  } else {
+    hazards.push({
+      type: 'blackhole', targetId: targetPlayer.id, ttl, maxTtl: ttl, spinDir: Math.random() < 0.5 ? 1 : -1,
+      x: b.minX + w * (0.40 + Math.random() * 0.22),
+      y: b.minY + h * (0.30 + Math.random() * 0.40)
+    });
+  }
+}
+
 function spawnEntities(dt) {
   // 1. 一般光球
   orbTimer -= dt;
@@ -3497,19 +3563,24 @@ function spawnEntities(dt) {
     }
   }
 
-  // 3C. 關卡黑洞脈衝（第 5、6 關專屬）
+  // 3C. 關卡與無盡黑洞重力井脈衝（提高頻率＋同時出現雙黑洞！）
   if (gameMode === 'trial' && currentStage && currentStage.blackholePulse && players[0]?.alive) {
     bhPulseTimer -= dt;
     if (bhPulseTimer <= 0) {
-      bhPulseTimer = 16;
-      const b = players[0].bounds;
-      hazards.push({
-        type: 'blackhole', targetId: 1, ttl: 4.5,
-        x: b.minX + (b.maxX - b.minX) * (0.42 + Math.random() * 0.18),
-        y: b.minY + (b.maxY - b.minY) * (0.35 + Math.random() * 0.3)
-      });
+      const isStage5 = currentStage.id === 5;
+      bhPulseTimer = isStage5 ? 9.5 : 10.5;
+      spawnBlackHoles(players[0], 2, isStage5 ? 5.6 : 5.5);
       SFX.attack();
-      showBanner('🌀 黑洞重力井啟動！小心別被吸進合數堆！', 'boss');
+      showBanner('🌀🌀 雙黑洞重力井啟動！小心左右交叉引力拉扯！', 'boss');
+    }
+  } else if (gameMode === 'endless' && gameTime >= 22 && players[0]?.alive) {
+    bhPulseTimer -= dt;
+    if (bhPulseTimer <= 0) {
+      const dual = gameTime >= 45;
+      bhPulseTimer = dual ? 10.5 : 12.0;
+      spawnBlackHoles(players[0], dual ? 2 : 1, dual ? 5.5 : 5.0);
+      SFX.attack();
+      showBanner(dual ? '🌀🌀 雙黑洞重力井啟動！小心交叉引力拉扯！' : '🌀 黑洞重力井出現！小心別被吸進合數堆！', 'boss');
     }
   }
 
@@ -3585,15 +3656,12 @@ function triggerVersusWeapon(attacker) {
       names.push(v === 'laser' ? '🟣雷射' : (v === 'lightning' ? '⚡閃電' : '🔴散彈'));
     }
     showBanner(`🛸 P${attacker.id} 派出【${names.join('＋')}】空襲對手！`, 'danger');
-  } else if (c === 7) {
-    // 🌀 黑洞引力場 (4.5s)
+  } else if (c === 7 || (c >= 11 && c % 4 === 3)) {
+    // 🌀 黑洞引力場（7 連擊單黑洞，11 連擊以上雙黑洞夾擊！）
+    const dual = c >= 11;
     SFX.attack();
-    showBanner(`🌀 P${attacker.id} 展開黑洞引力場！`, 'boss');
-    const b = victim.bounds;
-    hazards.push({
-      type: 'blackhole', targetId: victim.id, ttl: 4.5,
-      x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2
-    });
+    showBanner(dual ? `🌀🌀 P${attacker.id} 展開雙黑洞引力場！` : `🌀 P${attacker.id} 展開黑洞引力場！`, 'boss');
+    spawnBlackHoles(victim, dual ? 2 : 1, dual ? 5.2 : 5.0);
   } else if (c === 9) {
     // 🌫️ 星雲迷霧＋超速風暴 (4s)
     SFX.attack();
@@ -3952,33 +4020,6 @@ function endGame(victory, msg) {
   const totalAttempts = p1.primesHit + p1.compositesHit;
   const acc = totalAttempts === 0 ? 100 : Math.round((p1.primesHit / totalAttempts) * 100);
 
-  // 儲存紀錄
-  const bKey = currentBoardKey();
-  const boards = loadBoards();
-  const isNewRec = winnerScore > 0 && (boards[bKey].length === 0 || winnerScore > boards[bKey][0].score);
-  const entryId = Date.now();
-  lastSavedEntryId = entryId;
-  lastSavedBoardKey = bKey;
-
-  const defaultName = (gameMode === 'versus' && !isP2Cpu && players[1])
-    ? (players[0].score >= players[1].score ? 'P1 冠軍' : 'P2 冠軍')
-    : playerNameCache;
-
-  const newEntry = {
-    id: entryId,
-    name: defaultName,
-    score: winnerScore,
-    acc,
-    time: Math.floor(gameTime),
-    bosses: p1.bossesKilled
-  };
-
-  boards[bKey].push(newEntry);
-  boards[bKey].sort((a, b) => b.score - a.score);
-  boards[bKey] = boards[bKey].slice(0, 12);
-  saveBoards(boards);
-  updateMenuRecords();
-
   const mistakeEntries = Object.entries(p1.mistakes).sort((a, b) => b[1] - a[1]).slice(0, 6);
   let earnedStars = 0;
   if (gameMode === 'trial' && currentStage && victory) {
@@ -3993,9 +4034,61 @@ function endGame(victory, msg) {
     }
     saveProgress(prog);
     updateMenuRecords();
+
+    // 累計本關成績到全程闖關總分（以關卡編號為鍵，重玩單關不重複疊加）
+    campaignRun.stages[currentStage.id] = {
+      score: winnerScore,
+      time: Math.floor(gameTime),
+      bosses: p1.bossesKilled,
+      primes: p1.primesHit,
+      attempts: totalAttempts,
+      stars: earnedStars
+    };
   }
 
-  const stagePrefix = (gameMode === 'trial' && currentStage) ? `第${currentStage.id}關(${earnedStars}⭐) | ` : '';
+  // 星際闖關模式：第 1~5 關僅累計總分，通關最終關（第 6 關）才將全關卡累計總分寫入高分榜！
+  const isTrialMode = (gameMode === 'trial' && !!currentStage);
+  const isCampaignFinale = isTrialMode && victory && currentStage.id === STAGES.length;
+  const shouldRecordBoard = !isTrialMode || isCampaignFinale;
+  const campTot = isTrialMode ? getCampaignTotals() : null;
+
+  const bKey = currentBoardKey();
+  const boards = loadBoards();
+  const recordScore = isCampaignFinale ? campTot.score : winnerScore;
+  const recordTime = isCampaignFinale ? campTot.time : Math.floor(gameTime);
+  const recordAcc = isCampaignFinale ? campTot.acc : acc;
+  const recordBosses = isCampaignFinale ? campTot.bosses : p1.bossesKilled;
+
+  const isNewRec = shouldRecordBoard && recordScore > 0 && (boards[bKey].length === 0 || recordScore > boards[bKey][0].score);
+  const entryId = shouldRecordBoard ? Date.now() : null;
+  lastSavedEntryId = entryId;
+  lastSavedBoardKey = bKey;
+
+  const defaultName = (gameMode === 'versus' && !isP2Cpu && players[1])
+    ? (players[0].score >= players[1].score ? 'P1 冠軍' : 'P2 冠軍')
+    : playerNameCache;
+
+  const newEntry = shouldRecordBoard ? {
+    id: entryId,
+    name: defaultName,
+    score: recordScore,
+    acc: recordAcc,
+    time: recordTime,
+    bosses: recordBosses
+  } : null;
+
+  if (shouldRecordBoard && newEntry) {
+    if (isCampaignFinale) campaignRun.submitted = true;
+    boards[bKey].push(newEntry);
+    boards[bKey].sort((a, b) => b.score - a.score);
+    boards[bKey] = boards[bKey].slice(0, 12);
+    saveBoards(boards);
+    updateMenuRecords();
+  }
+
+  const stagePrefix = isCampaignFinale
+    ? `全${campTot.count}關累計(${campTot.stars}⭐) | `
+    : (isTrialMode ? `第${currentStage.id}關(${earnedStars}⭐) | ` : '');
   const nemDetail = stagePrefix + (mistakeEntries.length === 0
     ? '0失誤'
     : mistakeEntries.map(([num, cnt]) => `${factorBreakText(Number(num))}(x${cnt})`).join('; '));
@@ -4009,25 +4102,67 @@ function endGame(victory, msg) {
     document.getElementById('game-over').classList.remove('hidden');
 
     const titleEl = document.getElementById('result-title');
-    titleEl.innerHTML = (victory ? '🎉 任務達成！' : '💥 能量耗盡') + (isNewRec ? '<span class="new-rec-badge">NEW RECORD!</span>' : '');
+    const titleBase = isCampaignFinale ? '🏆 全關卡制霸！' : (victory ? '🎉 任務達成！' : '💥 能量耗盡');
+    titleEl.innerHTML = titleBase + (isNewRec ? '<span class="new-rec-badge">NEW RECORD!</span>' : '');
     titleEl.style.color = victory ? '#4ade80' : '#f87171';
-    document.getElementById('result-message').textContent = msg;
+    document.getElementById('result-message').textContent = isCampaignFinale
+      ? `恭喜通關第 6 關！已完成 ${campTot.count} 關累計總分 ${campTot.score} 分，正式登錄高分榜！`
+      : msg;
     const starsRow = document.getElementById('go-stars-row');
-    if (gameMode === 'trial' && currentStage) {
+    if (isTrialMode) {
       starsRow.classList.remove('hidden');
       starsRow.textContent = victory ? ('⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars)) : '☆☆☆';
     } else {
       starsRow.classList.add('hidden');
     }
 
-    document.getElementById('btn-go-stages').classList.toggle('hidden', gameMode !== 'trial');
-    document.getElementById('btn-next-stage').classList.toggle('hidden', !(gameMode === 'trial' && victory && currentStage && currentStage.id < STAGES.length));
+    document.getElementById('btn-go-stages').classList.toggle('hidden', !isTrialMode);
+    document.getElementById('btn-next-stage').classList.toggle('hidden', !(isTrialMode && victory && currentStage.id < STAGES.length));
 
-    document.getElementById('go-big-score').textContent = winnerScore;
-    document.getElementById('go-time').textContent = formatTime(gameTime);
-    document.getElementById('go-acc').textContent = acc + '%';
+    const scoreLabel = document.getElementById('go-score-label');
+    const scoreSub = document.getElementById('go-score-sub');
+    if (isCampaignFinale) {
+      scoreLabel.textContent = `🏆 全程累計總分（${campTot.count} 關）`;
+      document.getElementById('go-big-score').textContent = campTot.score;
+      scoreSub.style.display = 'block';
+      scoreSub.textContent = `第 6 關本關：${winnerScore} 分`;
+    } else if (isTrialMode && campTot.count > 0) {
+      scoreLabel.textContent = `第 ${currentStage.id} 關得分`;
+      document.getElementById('go-big-score').textContent = winnerScore;
+      scoreSub.style.display = 'block';
+      scoreSub.textContent = `🚀 目前累計：${campTot.score} 分（${campTot.count}/${STAGES.length} 關）`;
+    } else {
+      scoreLabel.textContent = '本局得分';
+      document.getElementById('go-big-score').textContent = winnerScore;
+      scoreSub.style.display = 'none';
+    }
+
+    // 闖關累計進度條（提示每關明細與最終上榜規則）
+    const campBar = document.getElementById('go-campaign-bar');
+    if (isTrialMode) {
+      campBar.classList.remove('hidden');
+      const parts = Object.entries(campaignRun.stages)
+        .sort((a, b) => Number(a[0]) - Number(b[0]))
+        .map(([sid, st]) => `第${sid}關 ${st.score}`);
+      if (isCampaignFinale) {
+        campBar.innerHTML = `🏁 <b>全關卡累計結算完成！</b> 已將累計總分 <span style="color:#4ade80;">${campTot.score} 分</span> 登錄高分榜！`
+          + (parts.length ? `<div style="font-size:12px;color:#cbd5e1;margin-top:3px;">各關明細：${parts.join(' ＋ ')}</div>` : '');
+      } else if (victory) {
+        campBar.innerHTML = `🚀 <b>闖關累計中（${campTot.count}/${STAGES.length} 關）：目前總分 <span style="color:#fde047;">${campTot.score} 分</span></b> — 請按「➡️ 挑戰下一關！」繼續推進，通關第 6 關後統一登錄高分榜！`
+          + (parts.length ? `<div style="font-size:12px;color:#cbd5e1;margin-top:3px;">已累計：${parts.join(' ＋ ')}</div>` : '');
+      } else {
+        campBar.innerHTML = campTot.count > 0
+          ? `💾 <b>已保留先前累計 ${campTot.score} 分（已完成 ${campTot.count}/${STAGES.length} 關）</b> — 按「🔁 重玩本局」繼續挑戰本關，通關第 6 關即可登錄累計總分！`
+          : `📊 <b>高分榜規則：</b>星際闖關將累計第 1～6 關總分，通關第 6 關後統一登錄高分榜！`;
+      }
+    } else {
+      campBar.classList.add('hidden');
+    }
+
+    document.getElementById('go-time').textContent = formatTime(isCampaignFinale ? campTot.time : gameTime);
+    document.getElementById('go-acc').textContent = (isCampaignFinale ? campTot.acc : acc) + '%';
     document.getElementById('go-combo').textContent = `x${p1.maxCombo} · ${p1.enemiesKilled} 架`;
-    document.getElementById('go-boss-twin').textContent = `${p1.bossesKilled} 隻 · ${p1.twinsDone} 次`;
+    document.getElementById('go-boss-twin').textContent = `${isCampaignFinale ? campTot.bosses : p1.bossesKilled} 隻 · ${p1.twinsDone} 次`;
 
     // 天敵合數複習
     const nemTags = document.getElementById('nemesis-tags');
@@ -4039,23 +4174,31 @@ function endGame(victory, msg) {
       ).join('');
     }
 
+    document.getElementById('go-rename-bar').style.display = shouldRecordBoard ? 'flex' : 'none';
     document.getElementById('go-name-input').value = defaultName;
     boardSource = getCloudUrl() ? 'cloud' : 'local';
     renderBoard('go', bKey, entryId);
 
     if (getCloudUrl()) {
       const stEl = document.getElementById('go-cloud-status');
-      stEl.textContent = '⏳ 正在上傳至 Google 試算表...';
-      cloudSubmitScore(bKey, newEntry, nemDetail).then(async (ok) => {
-        if (ok) {
-          stEl.textContent = '☁️ 已同步至 Google 試算表！';
-          await cloudFetchBoard(bKey);
-          updateMenuRecords();
-          if (boardSource === 'cloud') renderBoard('go', bKey, entryId);
-        } else {
-          stEl.textContent = '⚠️ 雲端上傳失敗（已存於本機）';
-        }
-      });
+      if (shouldRecordBoard && newEntry) {
+        stEl.textContent = '⏳ 正在上傳至 Google 試算表...';
+        cloudSubmitScore(bKey, newEntry, nemDetail).then(async (ok) => {
+          if (ok) {
+            stEl.textContent = '☁️ 已同步至 Google 試算表！';
+            await cloudFetchBoard(bKey);
+            updateMenuRecords();
+            if (boardSource === 'cloud') renderBoard('go', bKey, entryId);
+          } else {
+            stEl.textContent = '⚠️ 雲端上傳失敗（已存於本機）';
+          }
+        });
+      } else {
+        stEl.textContent = '☁️ 雲端全班總榜（通關第 6 關後上傳）';
+        cloudFetchBoard(bKey).then(() => {
+          if (boardSource === 'cloud') renderBoard('go', bKey, null);
+        });
+      }
     }
   }, 650);
 }
@@ -4178,10 +4321,12 @@ function updateHUD() {
   document.getElementById('timer-display').textContent = formatTime(tDisp);
 
   const bestEl = document.getElementById('hud-best-badge');
+  const prevCampBase = (gameMode === 'trial' && currentStage) ? getCampaignTotals(currentStage.id).score : 0;
+  const liveScoreForBest = prevCampBase + (players[0]?.score || 0);
   if (!isDemoMode && prevBestScore > 0) {
     bestEl.style.display = 'inline-block';
     bestEl.classList.toggle('broken', recordBroken);
-    bestEl.textContent = recordBroken ? `🎉 新紀錄 ${players[0].score}` : `🏆 紀錄 ${prevBestScore}`;
+    bestEl.textContent = recordBroken ? `🎉 新紀錄 ${liveScoreForBest}` : `🏆 紀錄 ${prevBestScore}`;
   } else {
     bestEl.style.display = 'none';
   }
@@ -4194,6 +4339,9 @@ function updateHUD() {
     fill.classList.toggle('hyper', p.hyperTime > 0);
 
     const pills = [];
+    if (p.id === 1 && gameMode === 'trial' && prevCampBase > 0) {
+      pills.push(`<span class="mini-pill gold">🏆 累計 ${prevCampBase + p.score}</span>`);
+    }
     if (p.combo >= 2) pills.push(`<span class="mini-pill gold">Combo x${p.combo}</span>`);
     if (p.hyperTime > 0) pills.push(`<span class="mini-pill hyper">⚡ 暴走 ${p.hyperTime.toFixed(1)}s</span>`);
     if (p.shieldCount > 0) pills.push(`<span class="mini-pill shield">🛡️ x${p.shieldCount}</span>`);
@@ -4211,19 +4359,40 @@ function drawPlayerViewport(p) {
   ctx.rect(p.bounds.minX, p.bounds.minY, p.bounds.maxX - p.bounds.minX, p.bounds.maxY - p.bounds.minY);
   ctx.clip();
 
-  // 繪製黑洞與星雲風暴干擾
+  // 繪製黑洞（支援雙黑洞同步重力連線與平滑淡入淡出）與星雲風暴干擾
+  const myBHs = hazards.filter(hz => hz.targetId === p.id && hz.type === 'blackhole');
+  if (myBHs.length >= 2) {
+    ctx.save();
+    const fade = Math.min(1, Math.min(myBHs[0].ttl, myBHs[1].ttl) / 0.6);
+    ctx.globalAlpha = 0.45 * fade;
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 3 * gameScale;
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = -gameTime * 65;
+    ctx.beginPath();
+    ctx.moveTo(myBHs[0].x, myBHs[0].y);
+    ctx.lineTo(myBHs[1].x, myBHs[1].y);
+    ctx.stroke();
+    ctx.restore();
+  }
   hazards.forEach(hz => {
     if (hz.targetId !== p.id) return;
     if (hz.type === 'blackhole') {
+      const fadeIn = hz.maxTtl ? Math.min(1, (hz.maxTtl - hz.ttl) / 0.35) : 1;
+      const fadeOut = Math.min(1, hz.ttl / 0.55);
+      const alpha = Math.max(0, Math.min(1, fadeIn, fadeOut));
       ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.translate(hz.x, hz.y);
-      ctx.rotate(gameTime * 3.5);
-      const rg = ctx.createRadialGradient(0, 0, 8, 0, 0, 120 * gameScale);
-      rg.addColorStop(0, '#000'); rg.addColorStop(0.35, 'rgba(126,34,206,0.75)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.rotate(gameTime * 3.8 * (hz.spinDir || 1));
+      const rg = ctx.createRadialGradient(0, 0, 8, 0, 0, 122 * gameScale);
+      rg.addColorStop(0, '#000'); rg.addColorStop(0.36, 'rgba(126,34,206,0.78)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(0, 0, 120 * gameScale, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, 122 * gameScale, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 3.2; ctx.setLineDash([10, 8]);
       ctx.beginPath(); ctx.arc(0, 0, 48 * gameScale, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(192,132,252,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([6, 12]);
+      ctx.beginPath(); ctx.arc(0, 0, 82 * gameScale, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     } else if (hz.type === 'storm') {
       ctx.fillStyle = 'rgba(139, 92, 246, 0.16)';
