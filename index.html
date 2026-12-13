@@ -330,6 +330,43 @@ input, select { font-family: inherit; }
 .cloud-input:focus { border-color: #22d3ee; }
 .cloud-msg { font-size: 13px; font-weight: 800; margin-top: 8px; min-height: 18px; color: #67e8f9; }
 
+/* 6 大星際關卡選單 */
+.stage-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;
+}
+.stage-card {
+  background: rgba(30, 41, 59, 0.85); border: 2px solid #334155; border-radius: 16px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;
+  cursor: pointer; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  position: relative;
+}
+.stage-card:hover:not(.locked) {
+  transform: translateY(-3px); border-color: #38bdf8;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+}
+.stage-card.locked { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.4); }
+.stage-card.cleared { border-color: rgba(74, 222, 128, 0.55); }
+.st-top { display: flex; justify-content: space-between; align-items: center; }
+.st-num {
+  font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+  background: rgba(56,189,248,0.2); color: #7dd3fc;
+}
+.st-stars { font-size: 15px; letter-spacing: 1px; }
+.st-name { font-size: 17px; font-weight: 900; color: #fff; }
+.st-range { font-size: 12px; font-weight: 800; color: #fde047; }
+.st-desc { font-size: 12px; color: #cbd5e1; line-height: 1.4; }
+.st-boss {
+  margin-top: auto; padding-top: 4px; font-size: 11.5px; font-weight: 900; color: #d8b4fe;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.go-stars-row {
+  font-size: 30px; letter-spacing: 6px; margin-top: 4px;
+  text-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+}
+@media (max-width: 780px) {
+  .stage-grid { grid-template-columns: 1fr 1fr; }
+}
+
 @media (max-width: 780px) {
   .mode-grid { grid-template-columns: 1fr; }
   .go-grid { grid-template-columns: 1fr; }
@@ -407,20 +444,20 @@ input, select { font-family: inherit; }
     <div class="title-sub">質數試煉 · 質因數分解雷射 × 孿生質數 × 雙人互坑大亂鬥</div>
 
     <div class="feature-strip">
+      <span class="feat-chip">🌌 6 大星際試煉關卡</span>
+      <span class="feat-chip">🛸 逆向射擊敵機＋雷射反殺</span>
       <span class="feat-chip">💥 撞合數炸因數 (91=7×13)</span>
       <span class="feat-chip">👯 孿生質數連線共鳴</span>
-      <span class="feat-chip">⚡ 5連擊磁鐵護盾暴走</span>
       <span class="feat-chip">👾 質因數約分打 Boss</span>
-      <span class="feat-chip">😈 雙人多段互坑武器</span>
     </div>
 
     <div class="mode-grid">
       <!-- 模式 1 -->
-      <div class="mode-card c1" onclick="startGame('trial')">
-        <div class="mc-icon">🚀</div>
-        <div class="mc-title">60 秒試煉 ＋ Boss 戰</div>
-        <div class="mc-desc">吸收質數衝高分，最後 20 秒迎戰巨型合數魔王，用質因數雷射將它除到 1 擊破！</div>
-        <div class="mc-rec" id="rec-trial">🏆 最高紀錄：尚無</div>
+      <div class="mode-card c1" onclick="openStageSelect()">
+        <div class="mc-icon">🌌</div>
+        <div class="mc-title">星際闖關（6 大關卡）</div>
+        <div class="mc-desc">從 1~30 啟航到 1~150 終極聖殿！每關專屬機關、逆向敵機與合數大魔王，集滿 18 顆星！</div>
+        <div class="mc-rec" id="rec-trial">⭐ 0 / 18 · 🏆 尚無紀錄</div>
       </div>
 
       <!-- 模式 2 -->
@@ -435,7 +472,7 @@ input, select { font-family: inherit; }
       <div class="mode-card c3">
         <div class="mc-icon">⚔️</div>
         <div class="mc-title">雙人對戰（互坑大戰）</div>
-        <div class="mc-desc">3連隕石 · 5連偽質數大軍(51/57/87/91) · 7連黑洞引力 · 9連迷霧風暴！</div>
+        <div class="mc-desc">3連隕石 · 5連偽質數大軍 · 6連呼叫敵機掃射 · 7連黑洞引力 · 9連迷霧風暴！</div>
         <div class="mc-sub-btns">
           <button class="mc-sub-btn" onclick="startGame('versus', 'horizontal')">上下分屏</button>
           <button class="mc-sub-btn" onclick="startGame('versus', 'vertical')">左右分屏</button>
@@ -468,7 +505,7 @@ input, select { font-family: inherit; }
       <button class="btn-ghost" onclick="openStandaloneLB()">🏆 查看高分排行榜</button>
       <button class="btn-ghost" id="menu-cloud-btn" onclick="openCloudSettings()">☁️ 雲端試算表設定</button>
       <button class="btn-ghost" onclick="startDemoMode()">📺 觀看 AI 自動演示</button>
-      <button class="btn-ghost" id="menu-mute-btn" onclick="toggleMute()">🔊 音效：開啟</button>
+      <button class="btn-ghost" id="menu-mute-btn" onclick="toggleMute()">🔊 音樂＋音效</button>
     </div>
 
     <div class="controls-bar">
@@ -497,6 +534,7 @@ input, select { font-family: inherit; }
       <div>
         <h2 id="result-title" class="go-title">任務完成！</h2>
         <div id="result-message" class="go-msg">...</div>
+        <div id="go-stars-row" class="go-stars-row hidden"></div>
       </div>
       <div style="text-align:right;">
         <div style="font-size:12px; color:#94a3b8; font-weight:800;">本局得分</div>
@@ -509,7 +547,7 @@ input, select { font-family: inherit; }
         <div class="kpi-grid">
           <div class="kpi-box"><div class="k">存活時間</div><div class="v" id="go-time">00:00</div></div>
           <div class="kpi-box"><div class="k">質數正確率</div><div class="v" style="color:#22d3ee;" id="go-acc">100%</div></div>
-          <div class="kpi-box"><div class="k">最高連擊 Combo</div><div class="v" style="color:#fbbf24;" id="go-combo">x0</div></div>
+          <div class="kpi-box"><div class="k">最高連擊 · 擊落敵機</div><div class="v" style="font-size:20px; color:#fbbf24;" id="go-combo">x0 · 0 架</div></div>
           <div class="kpi-box"><div class="k">擊破魔王 · 孿生共鳴</div><div class="v" style="font-size:20px; color:#c084fc;" id="go-boss-twin">0 隻 · 0 次</div></div>
         </div>
 
@@ -542,9 +580,32 @@ input, select { font-family: inherit; }
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; gap:10px; flex-wrap:wrap;">
-      <button class="btn-ghost" onclick="resetToMenu()">🏠 返回主選單</button>
-      <button class="btn-main" onclick="restartLastMode()">🚀 再來一局！</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" onclick="resetToMenu()">🏠 主選單</button>
+        <button class="btn-ghost hidden" id="btn-go-stages" onclick="openStageSelect()">🗺️ 選擇關卡</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" onclick="restartLastMode()">🔁 重玩本局</button>
+        <button class="btn-main hidden" id="btn-next-stage" onclick="startNextStage()">➡️ 挑戰下一關！</button>
+      </div>
     </div>
+  </div>
+</div>
+
+<!-- 6 大星際關卡選單 -->
+<div id="stage-modal" class="modal-screen hidden">
+  <div class="card-modal" style="max-width:880px; border-color:#38bdf8;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0; font-size:28px; font-weight:900; color:#7dd3fc;">🌌 星際質數試煉 — 選擇關卡</h2>
+        <div style="font-size:13px; color:#cbd5e1; margin-top:3px;" id="stage-progress-sub">已收集：⭐ 0 / 18 顆星</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="seg-pill" id="btn-free-unlock" onclick="toggleFreeUnlock()">🔒 依序解鎖中</button>
+        <button class="btn-ghost" style="padding:6px 14px;" onclick="closeStageSelect()">返回</button>
+      </div>
+    </div>
+    <div class="stage-grid" id="stage-grid"></div>
   </div>
 </div>
 
@@ -657,48 +718,940 @@ const BOSS_POOLS = [
   [231, 330, 385, 420, 462, 546]
 ];
 
+const PROGRESS_KEY = 'prime_flight_v2_stages';
+const STAGES = [
+  {
+    id: 1, name: '啟航星雲', rangeLabel: '1 ~ 30', minNum: 1, maxNum: 30,
+    duration: 50, bossAt: 26, bossPool: [30, 42], bossPhase2: null,
+    speedMult: 0.88, spawnInterval: 0.92, enemyType: null,
+    sieveWave: false, fogOrbs: false, blackholePulse: false, twinBoost: false, trickyBias: 0.25,
+    star3Score: 1400,
+    desc: '熟記前 10 個質數！建立「1 不是質數、2 是唯一偶質數」直覺。',
+    bossLabel: '👾 30 / 42'
+  },
+  {
+    id: 2, name: '篩法星環', rangeLabel: '1 ~ 60', minNum: 1, maxNum: 60,
+    duration: 55, bossAt: 30, bossPool: [105, 180], bossPhase2: null,
+    speedMult: 0.96, spawnInterval: 0.84, enemyType: null,
+    sieveWave: true, fogOrbs: false, blackholePulse: false, twinBoost: false, trickyBias: 0.38,
+    star3Score: 1800,
+    desc: '專屬機關【數字排浪陣】：一排 5 球只藏 1 顆質數，快速踢除 2/3/5 倍數！',
+    bossLabel: '👾 105 / 180'
+  },
+  {
+    id: 3, name: '孿生雙星海', rangeLabel: '1 ~ 80', minNum: 1, maxNum: 80,
+    duration: 60, bossAt: 34, bossPool: [210], bossPhase2: null,
+    speedMult: 1.02, spawnInterval: 0.80,
+    enemyTypes: ['spread'], maxEnemies: 1, squadSize: 1, spreadCount: 3, enemyInterval: 13,
+    sieveWave: false, fogOrbs: false, blackholePulse: false, twinBoost: true, trickyBias: 0.38,
+    star3Score: 2200,
+    desc: '大量孿生質數連線登場！🔴 散彈型戰機首次出擊（吃質數自動雷射反殺）！',
+    bossLabel: '👾 210 · 🔴散彈機'
+  },
+  {
+    id: 4, name: '偽質數迷霧', rangeLabel: '20 ~ 100', minNum: 20, maxNum: 100,
+    duration: 60, bossAt: 34, bossPool: [231, 273], bossPhase2: null,
+    speedMult: 1.06, spawnInterval: 0.78,
+    enemyTypes: ['spread', 'laser'], maxEnemies: 2, squadSize: 2, spreadCount: 4, enemyInterval: 13,
+    sieveWave: false, fogOrbs: true, blackholePulse: false, twinBoost: false, trickyBias: 0.56,
+    star3Score: 2500,
+    desc: '專攻 51/57/69/87/91＋迷霧球！雙機編隊：🔴 散彈機 × 🟣 雷射光束艦！',
+    bossLabel: '👾 231/273 · 🔴🟣雙機'
+  },
+  {
+    id: 5, name: '黑洞重力井', rangeLabel: '1 ~ 120', minNum: 1, maxNum: 120,
+    duration: 65, bossAt: 36, bossPool: [330, 385], bossPhase2: null,
+    speedMult: 1.12, spawnInterval: 0.74,
+    enemyTypes: ['spread', 'laser', 'lightning'], maxEnemies: 3, squadSize: 2, spreadCount: 5, enemyInterval: 11.5,
+    sieveWave: false, fogOrbs: false, blackholePulse: true, twinBoost: false, trickyBias: 0.45,
+    star3Score: 2900,
+    desc: '突破 100（101~113）＋黑洞引力！⚡ 閃電戰機登場，三型敵機混合編隊空戰！',
+    bossLabel: '👾 330/385 · 🔴🟣⚡三型'
+  },
+  {
+    id: 6, name: '質數聖殿', rangeLabel: '1 ~ 150', minNum: 1, maxNum: 150,
+    duration: 75, bossAt: 36, bossPool: [462], bossPhase2: 546,
+    speedMult: 1.18, spawnInterval: 0.70,
+    enemyTypes: ['spread', 'laser', 'lightning'], maxEnemies: 4, squadSize: 3, spreadCount: 5, enemyInterval: 11,
+    sieveWave: true, fogOrbs: true, blackholePulse: true, twinBoost: true, trickyBias: 0.52,
+    star3Score: 3600,
+    desc: '終極三機聯隊（🔴散彈＋🟣雷射＋⚡閃電）護衛二段魔王 462→546！',
+    bossLabel: '👾 462→546 · 三機聯隊'
+  }
+];
+
+function loadProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
+    return { unlockedMax: raw.unlockedMax || 1, stars: raw.stars || {}, best: raw.best || {}, freeUnlock: !!raw.freeUnlock };
+  } catch { return { unlockedMax: 1, stars: {}, best: {}, freeUnlock: false }; }
+}
+function saveProgress(prog) { localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog)); }
+function getTotalStars() {
+  const prog = loadProgress();
+  return STAGES.reduce((sum, st) => sum + (prog.stars[st.id] || 0), 0);
+}
+
 // ============================================================
-// 2. Web Audio 離線音階音效引擎
+// 2. Web Audio 震撼級音訊引擎（主匯流排壓縮器 + 動態電子配樂 BGM + 電影感音效）
 // ============================================================
 const SFX = {
   ctx: null,
-  muted: false,
-  scale: [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51],
+  master: null,
+  bgmGain: null,
+  sfxGain: null,
+  noiseBuf: null,
+  audioMode: 2, // 2: 音樂+音效 | 1: 僅音效 | 0: 靜音
+  scale: [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51, 1396.91, 1567.98],
+
   ensure() {
-    if (this.muted) return null;
+    if (this.audioMode === 0) return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      if (!AC) return null;
+      const c = new AC();
+      this.ctx = c;
+
+      // 主匯流排動態壓縮器：音量厚實震撼、多聲部齊響絕不破音
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 12;
+      comp.ratio.value = 5.5;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.16;
+
+      this.master = c.createGain();
+      this.master.gain.value = 0.92;
+      comp.connect(this.master);
+      this.master.connect(c.destination);
+
+      this.bgmGain = c.createGain();
+      this.bgmGain.gain.value = 0.50;
+      this.bgmGain.connect(comp);
+
+      // 立體空間迴聲匯流排（Dotted-8th Delay + 溫暖低通，讓合成音瞬間有電影院包圍感）
+      this.fxSend = c.createGain();
+      this.fxSend.gain.value = 0.32;
+      const delay = c.createDelay(1.0);
+      delay.delayTime.value = 0.34;
+      const fb = c.createGain();
+      fb.gain.value = 0.30;
+      const delayFlt = c.createBiquadFilter();
+      delayFlt.type = 'lowpass';
+      delayFlt.frequency.value = 2600;
+      this.fxSend.connect(delay);
+      delay.connect(delayFlt);
+      delayFlt.connect(fb);
+      fb.connect(delay);
+      delayFlt.connect(this.bgmGain);
+
+      this.sfxGain = c.createGain();
+      this.sfxGain.gain.value = 0.96;
+      this.sfxGain.connect(comp);
+
+      // 共用 1.5 秒白噪音緩衝（供軍鼓、鈸、爆炸、雷射、閃電使用）
+      const len = Math.floor(c.sampleRate * 1.5);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuf = buf;
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
   },
-  tone(freq, dur, type = 'triangle', gain = 0.11, delay = 0) {
-    const ctx = this.ensure(); if (!ctx) return;
-    const now = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type; osc.frequency.setValueAtTime(freq, now);
+
+  tone(freq, dur, type = 'triangle', gain = 0.18, delay = 0, freqEnd = null, dest = null) {
+    const c = this.ensure(); if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
     g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(gain, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.01);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(now); osc.stop(now + dur + 0.02);
+    osc.connect(g);
+    g.connect(dest || this.sfxGain);
+    osc.start(now);
+    osc.stop(now + dur + 0.03);
   },
+
+  noise(dur, gain = 0.25, filterFreq = 1200, filterType = 'lowpass', delay = 0, freqEnd = null, dest = null) {
+    const c = this.ensure(); if (!c || !this.noiseBuf) return;
+    const now = c.currentTime + delay;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const flt = c.createBiquadFilter();
+    flt.type = filterType;
+    flt.frequency.setValueAtTime(filterFreq, now);
+    if (freqEnd) flt.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(flt); flt.connect(g); g.connect(dest || this.sfxGain);
+    src.start(now);
+    src.stop(now + dur + 0.03);
+  },
+
   prime(combo) {
     const f = this.scale[Math.min(this.scale.length - 1, Math.max(0, combo - 1))];
-    this.tone(f, 0.14, 'triangle', 0.13);
-    this.tone(f * 1.5, 0.09, 'sine', 0.06, 0.04);
+    this.tone(f, 0.16, 'triangle', 0.25);
+    this.tone(f * 1.5, 0.12, 'sine', 0.13, 0.025);
+    this.tone(f * 2, 0.09, 'sine', 0.08, 0.05);
   },
-  twin()   { [659, 880, 1046, 1318].forEach((f, i) => this.tone(f, 0.13, 'triangle', 0.13, i * 0.055)); },
-  hyper()  { [523, 659, 784, 1046, 1568].forEach((f, i) => this.tone(f, 0.15, 'sine', 0.12, i * 0.05)); },
-  laser()  { this.tone(980, 0.08, 'sawtooth', 0.09); this.tone(420, 0.14, 'triangle', 0.11, 0.05); },
-  bossBoom(){ [220, 165, 110, 523, 784, 1046].forEach((f, i) => this.tone(f, 0.18, i < 3 ? 'sawtooth' : 'triangle', 0.13, i * 0.06)); },
-  hitBad() { this.tone(175, 0.16, 'sawtooth', 0.12); this.tone(115, 0.22, 'sawtooth', 0.12, 0.1); },
-  shield() { this.tone(440, 0.08, 'sine', 0.11); this.tone(880, 0.12, 'sine', 0.11, 0.05); },
-  dash()   { this.tone(360, 0.06, 'sine', 0.08); this.tone(720, 0.08, 'sine', 0.08, 0.03); },
-  attack() { this.tone(260, 0.1, 'square', 0.08); this.tone(340, 0.14, 'square', 0.08, 0.09); },
-  fanfare(){ [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.17, 'triangle', 0.14, i * 0.07)); }
+  twin() {
+    [659.25, 880, 1046.5, 1318.5, 1568].forEach((f, i) => {
+      this.tone(f, 0.18, 'triangle', 0.22, i * 0.05);
+      this.tone(f * 0.5, 0.18, 'sine', 0.12, i * 0.05);
+    });
+  },
+  hyper() {
+    // 光流暴走：重低音轟鳴＋上升電音和弦
+    this.tone(110, 0.45, 'sawtooth', 0.28, 0, 220);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.16, i * 0.045));
+    this.noise(0.32, 0.22, 2600, 'bandpass', 0, 800);
+  },
+  laser() {
+    this.tone(1280, 0.09, 'sawtooth', 0.20, 0, 320);
+    this.tone(640, 0.14, 'triangle', 0.20, 0.02, 180);
+  },
+  spreadShot() {
+    this.tone(360, 0.11, 'sawtooth', 0.2, 0, 110);
+    this.noise(0.09, 0.18, 1800, 'bandpass', 0, 500);
+  },
+  beamFire() {
+    // 貫穿高能雷射死光柱：低頻重砲＋金屬電漿撕裂感
+    this.tone(125, 0.65, 'sawtooth', 0.34, 0, 52);
+    this.tone(252, 0.60, 'sawtooth', 0.22, 0, 108);
+    this.tone(920, 0.22, 'square', 0.14, 0, 240);
+    this.noise(0.58, 0.30, 2400, 'bandpass', 0, 380);
+  },
+  zap() {
+    // 閃電落雷：高壓電弧噼啪＋重低音滾雷
+    this.noise(0.14, 0.38, 3800, 'highpass', 0, 900);
+    this.noise(0.45, 0.34, 650, 'lowpass', 0.04, 110);
+    this.tone(145, 0.42, 'sine', 0.38, 0.02, 34);
+    this.tone(1520, 0.07, 'sawtooth', 0.18, 0, 420);
+    this.tone(980, 0.08, 'square', 0.15, 0.06, 260);
+  },
+  enemyBoom() {
+    // 擊落敵機：次低音衝擊＋爆裂白噪音
+    this.tone(115, 0.36, 'sine', 0.42, 0, 28);
+    this.tone(180, 0.24, 'sawtooth', 0.24, 0, 45);
+    this.noise(0.38, 0.36, 1400, 'lowpass', 0, 180);
+  },
+  bossBoom() {
+    // 擊破大魔王：震撼次低音核爆＋史詩凱旋和弦
+    this.tone(130, 0.72, 'sine', 0.52, 0, 22);
+    this.tone(92, 0.65, 'sawtooth', 0.32, 0.02, 26);
+    this.noise(0.75, 0.45, 1600, 'lowpass', 0, 120);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      this.tone(f, 0.45, 'sawtooth', 0.16, 0.18 + i * 0.055);
+      this.tone(f * 0.5, 0.45, 'triangle', 0.16, 0.18 + i * 0.055);
+    });
+  },
+  bossAlarm() {
+    // 經典科幻紅色警報雙音
+    [0, 0.34].forEach(d => {
+      this.tone(440, 0.28, 'sawtooth', 0.24, d, 660);
+      this.tone(220, 0.28, 'square', 0.16, d, 330);
+    });
+  },
+  hitBad() {
+    this.tone(155, 0.26, 'sawtooth', 0.34, 0, 46);
+    this.tone(95, 0.30, 'sine', 0.36, 0, 32);
+    this.noise(0.24, 0.32, 1100, 'lowpass', 0, 180);
+  },
+  shield() {
+    this.tone(420, 0.12, 'sine', 0.24, 0, 960);
+    this.tone(880, 0.16, 'triangle', 0.18, 0.05, 1320);
+  },
+  dash() {
+    this.tone(320, 0.12, 'sine', 0.18, 0, 880);
+    this.noise(0.12, 0.18, 2800, 'highpass', 0, 700);
+  },
+  attack() {
+    this.tone(240, 0.14, 'sawtooth', 0.22, 0, 360);
+    this.tone(360, 0.18, 'sawtooth', 0.22, 0.11, 220);
+  },
+  fanfare() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      this.tone(f, 0.32, 'triangle', 0.22, i * 0.075);
+      this.tone(f * 0.5, 0.32, 'sawtooth', 0.12, i * 0.075);
+    });
+  },
+
+  // #6 🏆 凱旋勝利交響短曲 (~3.8 秒：定音鼓齊擊 + 英雄銅管號角 + 星光琶音 + Cmaj9 史詩尾音)
+  victoryTheme(stars = 3) {
+    const c = this.ensure(); if (!c) return;
+    const base = c.currentTime + 0.04;
+    const out = this.sfxGain;
+    const fx = this.fxSend;
+
+    // 柔和交響銅管單音 helper
+    const brass = (midi, delay, dur, amp = 0.13) => {
+      const t = base + delay;
+      const freq = midiToHz(midi);
+      [-6, 6].forEach(det => {
+        const osc = c.createOscillator();
+        const flt = c.createBiquadFilter();
+        const g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.detune.setValueAtTime(det, t);
+        flt.type = 'lowpass';
+        flt.Q.value = 1.8;
+        flt.frequency.setValueAtTime(600, t);
+        flt.frequency.exponentialRampToValueAtTime(3200, t + 0.06);
+        flt.frequency.exponentialRampToValueAtTime(1400, t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(amp * 0.55, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(flt); flt.connect(g);
+        g.connect(out); if (fx) g.connect(fx);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      });
+    };
+
+    // 1. 開場定音鼓重擊＋星光鈸
+    this.tone(130.81, 0.42, 'sine', 0.42, 0.04, 58, out);
+    this.noise(0.55, 0.16, 4200, 'highpass', 0.04, 2400, out);
+
+    // 2. 英雄上昇號角主動機：C5 - E5 - G5 - C6 | A5 - B5 - C6!
+    const motif = [
+      [72, 0.05, 0.24], [76, 0.26, 0.24], [79, 0.47, 0.28], [84, 0.72, 0.42],
+      [81, 1.12, 0.24], [83, 1.35, 0.24], [84, 1.60, 1.95]
+    ];
+    motif.forEach(([m, d, len]) => {
+      brass(m, d, len, 0.15);
+      this.tone(midiToHz(m - 12), len * 0.9, 'triangle', 0.11, 0.04 + d, null, out);
+    });
+
+    // 3. 結算高潮定音鼓＋史詩 Cmaj9 交響和弦長音
+    this.tone(130.81, 0.75, 'sine', 0.45, 1.64, 65.41, out);
+    this.noise(0.85, 0.20, 3800, 'highpass', 1.64, 1800, out);
+    [48, 55, 60, 64, 67, 71, 74, 76].forEach(m => brass(m, 1.60, 2.15, 0.075));
+
+    // 4. 星光瀑布琶音（三星或新紀錄加贈超高音閃亮星鈴！）
+    const sparkles = stars >= 3
+      ? [72, 76, 79, 83, 84, 88, 91, 96, 100, 103]
+      : [72, 76, 79, 84, 88, 91, 96];
+    sparkles.forEach((m, i) => {
+      const d = 1.66 + i * 0.075;
+      this.tone(midiToHz(m), 0.55, 'triangle', 0.14, d, null, out);
+      if (fx) this.tone(midiToHz(m), 0.45, 'sine', 0.09, d, null, fx);
+    });
+  },
+
+  // #6 💥 惜敗結算短曲 (~2.5 秒：戰艦能量熄火下滑 + 悲壯小調銅管尾韻)
+  defeatTheme() {
+    const c = this.ensure(); if (!c) return;
+    const base = c.currentTime + 0.04;
+    const out = this.sfxGain;
+    const fx = this.fxSend;
+
+    // 1. 科幻戰艦熄火斷電滑落
+    const osc = c.createOscillator();
+    const flt = c.createBiquadFilter();
+    const g = c.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, base);
+    osc.frequency.exponentialRampToValueAtTime(48, base + 0.78);
+    flt.type = 'lowpass';
+    flt.Q.value = 3.2;
+    flt.frequency.setValueAtTime(1900, base);
+    flt.frequency.exponentialRampToValueAtTime(140, base + 0.78);
+    g.gain.setValueAtTime(0.24, base);
+    g.gain.exponentialRampToValueAtTime(0.001, base + 0.82);
+    osc.connect(flt); flt.connect(g); g.connect(out);
+    osc.start(base); osc.stop(base + 0.86);
+    this.noise(0.55, 0.22, 1600, 'bandpass', 0.04, 180, out);
+
+    // 2. 悲壯下行小調旋律（D4 -> C4 -> Bb3 -> A3）與 Dm 低音鋪底
+    const notes = [[62, 0.48, 0.42], [60, 0.88, 0.42], [58, 1.28, 0.44], [57, 1.70, 0.95]];
+    notes.forEach(([m, d, len]) => {
+      const f = midiToHz(m);
+      this.tone(f, len, 'triangle', 0.17, 0.04 + d, null, out);
+      this.tone(f * 0.5, len, 'sine', 0.14, 0.04 + d, null, out);
+      if (fx) this.tone(f, len * 0.9, 'sine', 0.10, 0.04 + d, null, fx);
+    });
+    // 深沉 Dm 尾韻和弦
+    [38, 50, 53, 57].forEach(m => {
+      const t = base + 1.66;
+      const o2 = c.createOscillator();
+      const f2 = c.createBiquadFilter();
+      const g2 = c.createGain();
+      o2.type = 'sawtooth';
+      o2.frequency.setValueAtTime(midiToHz(m), t);
+      f2.type = 'lowpass'; f2.frequency.setValueAtTime(680, t);
+      g2.gain.setValueAtTime(0.001, t);
+      g2.gain.linearRampToValueAtTime(0.075, t + 0.14);
+      g2.gain.exponentialRampToValueAtTime(0.001, t + 1.05);
+      o2.connect(f2); f2.connect(g2); g2.connect(out);
+      if (fx) g2.connect(fx);
+      o2.start(t); o2.stop(t + 1.1);
+    });
+  }
+};
+
+// ============================================================
+// 動態多軌電子交響配樂引擎（全六曲完成：待命 / 巡航 / 激戰 / 光流暴走 / 史詩二段魔王 / 結算短曲）
+// ============================================================
+function midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+const BGM = {
+  timer: null,
+  step: 0,
+  nextTime: 0,
+  running: false,
+  lastTrack: null,
+
+  // 各曲目整體平衡目標音量（待命柔和、戰鬥震撼、音效絕不被掩蓋）
+  trackGains: {
+    menu: 0.36,
+    cruise: 0.50,
+    intense: 0.53,
+    hyper: 0.55,
+    boss: 0.56,
+    boss2: 0.58
+  },
+
+  // 完整 64 步（4 小節）五段無縫動態循環曲庫
+  tracks: {
+    // #1 🌌 星艦待命曲 (96 BPM · 科幻宇宙艦橋氛圍 Cmaj9 - Am9 - Fmaj7 - Gsus4)
+    menu: {
+      bpm: 96,
+      chords: [
+        [48, 55, 59, 62], // Cmaj9
+        [45, 52, 55, 59], // Am9
+        [41, 48, 52, 57], // Fmaj7
+        [43, 50, 55, 57]  // Gsus2/4
+      ],
+      bass: [
+        36,0,0,0, 36,0,0,0, 36,0,0,0, 43,0,0,0,
+        33,0,0,0, 33,0,0,0, 33,0,0,0, 40,0,0,0,
+        41,0,0,0, 41,0,0,0, 41,0,0,0, 36,0,0,0,
+        43,0,0,0, 43,0,0,0, 43,0,0,0, 38,0,0,0
+      ],
+      lead: [
+        76,0,0,0, 79,0,0,0, 83,0,0,0, 79,0,0,0,
+        72,0,0,0, 76,0,0,0, 79,0,0,0, 0,0,76,0,
+        74,0,0,0, 72,0,0,0, 69,0,0,0, 72,0,0,0,
+        74,0,0,0, 79,0,0,0, 76,0,0,0, 0,0,0,0
+      ],
+      leadType: 'sine',
+      bassCutoff: 420,
+      arpGain: 0.068,
+      padGain: 0.082,
+      brass: false
+    },
+    // #2 🚀 啟航巡航曲 (126 BPM · A 小調英雄進行 Am - F - C - G)
+    cruise: {
+      bpm: 126,
+      chords: [
+        [57, 60, 64], // Am
+        [53, 57, 60], // F
+        [55, 60, 64], // C
+        [55, 59, 62]  // G
+      ],
+      bass: [
+        45,45,57,45, 45,45,57,45, 45,45,57,45, 45,48,50,48,
+        41,41,53,41, 41,41,53,41, 41,41,53,41, 41,43,45,43,
+        36,36,48,36, 36,36,48,36, 36,36,48,36, 36,40,43,40,
+        43,43,55,43, 43,43,55,43, 43,43,55,43, 43,45,47,43
+      ],
+      lead: [
+        76,0,0,76, 81,0,79,0, 76,0,72,0, 74,0,76,0,
+        77,0,0,76, 72,0,69,0, 72,0,0,74, 76,0,74,0,
+        76,0,0,79, 84,0,83,0, 79,0,76,0, 79,0,0,0,
+        74,0,79,0, 81,0,83,0, 79,0,0,76, 74,0,72,0
+      ],
+      leadType: 'square',
+      bassCutoff: 880,
+      arpGain: 0.085,
+      padGain: 0.065
+    },
+
+    // #3 ⚔️ 星際激戰曲 (138 BPM · D 小調 Cyberpunk 空戰 Dm - Bb - Gm - A7)
+    intense: {
+      bpm: 138,
+      chords: [
+        [50, 53, 57], // Dm
+        [46, 50, 53], // Bb
+        [50, 55, 58], // Gm
+        [49, 55, 57]  // A7
+      ],
+      bass: [
+        38,38,50,38, 38,50,38,41, 38,38,50,38, 43,41,40,38,
+        46,46,58,46, 46,58,46,50, 46,46,58,46, 46,45,43,41,
+        43,43,55,43, 43,55,43,46, 43,43,55,43, 43,45,46,48,
+        45,45,57,45, 45,57,45,49, 45,49,52,55, 57,55,52,49
+      ],
+      lead: [
+        74,0,74,77, 81,0,79,77, 76,0,74,0, 77,0,76,0,
+        77,0,77,79, 82,0,81,79, 77,0,74,0, 79,0,77,0,
+        79,0,79,82, 86,0,84,82, 81,0,79,0, 82,0,81,0,
+        81,0,79,77, 76,0,73,0, 76,79,81,0, 85,0,81,0
+      ],
+      leadType: 'sawtooth',
+      bassCutoff: 1250,
+      arpGain: 0.10,
+      padGain: 0.075
+    },
+
+    // #4 ⚡ 光流暴走「無敵星」變奏曲 (148 BPM · E 大調超高能量進行 E - B - C#m - A)
+    hyper: {
+      bpm: 148,
+      chords: [
+        [52, 56, 59], // E
+        [59, 63, 66], // B
+        [56, 61, 64], // C#m
+        [57, 61, 64]  // A
+      ],
+      bass: [
+        40,52,40,52, 40,52,44,47, 40,52,40,52, 47,44,42,40,
+        47,59,47,59, 47,59,51,54, 47,59,47,59, 54,51,49,47,
+        49,61,49,61, 49,61,52,56, 49,61,49,61, 56,52,51,49,
+        45,57,45,57, 45,57,49,52, 47,59,47,59, 51,54,59,51
+      ],
+      lead: [
+        76,80,83,0, 88,0,83,80, 76,80,83,88, 87,0,83,0,
+        83,87,90,0, 95,0,90,87, 83,87,90,87, 83,0,80,0,
+        85,80,83,85, 88,0,85,83, 80,83,85,88, 87,0,85,0,
+        81,85,88,0, 93,0,88,85, 83,87,90,95, 92,0,88,0
+      ],
+      leadType: 'square',
+      bassCutoff: 1550,
+      arpGain: 0.125,
+      padGain: 0.08,
+      brass: false
+    },
+
+    // #5 👾 魔王決戰曲 — 史詩交響金屬電音 (150 BPM · D Phrygian，第 6 關二段進化自動升半音＋加速至 158 BPM！)
+    boss: {
+      bpm: 150,
+      chords: [
+        [50, 53, 57], // Dm
+        [51, 55, 58], // Eb (Phrygian bII — 極強魔王壓迫感!)
+        [50, 55, 58], // Gm
+        [49, 55, 57]  // A7 (緊張張力)
+      ],
+      bass: [
+        38,38,38,39, 38,38,41,39, 38,38,50,38, 39,38,36,34,
+        39,39,39,41, 39,39,43,41, 39,39,51,39, 41,39,38,36,
+        43,43,43,46, 43,43,48,46, 43,43,55,43, 46,45,43,41,
+        45,45,49,45, 45,49,52,55, 57,55,52,49, 45,43,41,39
+      ],
+      lead: [
+        74,0,75,74, 77,0,75,74, 81,0,79,77, 75,74,73,0,
+        75,0,77,75, 79,0,77,75, 82,0,81,79, 77,75,74,0,
+        79,79,82,0, 86,0,84,82, 81,0,79,77, 75,0,74,0,
+        73,76,79,81, 85,0,81,79, 76,79,81,85, 86,0,85,0
+      ],
+      leadType: 'sawtooth',
+      bassCutoff: 1750,
+      arpGain: 0.12,
+      padGain: 0.085,
+      brass: true
+    }
+  },
+
+  start() {
+    if (SFX.audioMode < 2 || isDemoMode) { this.stop(); return; }
+    const c = SFX.ensure(); if (!c) return;
+    if (this.running) return;
+    this.running = true;
+    this.step = 0;
+    this.lastTrack = null;
+    this.nextTime = c.currentTime + 0.05;
+    this.timer = setInterval(() => this.scheduler(), 30);
+  },
+
+  stop() {
+    this.running = false;
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  },
+
+  selectTrackKey() {
+    if (isInMenu) return 'menu';
+    const anyHyper = players.some(p => p.alive && p.hyperTime > 0);
+    if (activeBoss) return activeBoss.phase === 2 ? 'boss2' : 'boss';
+    if (anyHyper) return 'hyper';
+    if (gameMode === 'versus') return 'intense';
+    if (gameMode === 'trial' && currentStage && currentStage.id >= 3) return 'intense';
+    if (gameMode === 'endless' && gameTime >= 25) return 'intense';
+    if (enemies.length > 0) return 'intense';
+    return 'cruise';
+  },
+
+  scheduler() {
+    const playingMenu = isInMenu && !isDemoMode;
+    const playingGame = !isInMenu && !isPaused && !isGameOver && !isDemoMode;
+    if (!this.running || SFX.audioMode < 2 || (!playingMenu && !playingGame)) return;
+    const c = SFX.ctx; if (!c || c.state !== 'running') return;
+    const key = this.selectTrackKey();
+    const isBossPhase2 = (key === 'boss2');
+    const tr = this.tracks[isBossPhase2 ? 'boss' : key];
+    const bpm = isBossPhase2 ? 158 : tr.bpm;
+    const transpose = isBossPhase2 ? 1 : 0; // 二階段魔王整首升半音！
+    const stepDur = 60 / bpm / 4;
+
+    // 依曲目平滑自動微調 BGM 總音量（待命柔和、戰鬥爆發、絕不壓過數學提示音效）
+    const targetGain = this.trackGains[key] ?? 0.50;
+    SFX.bgmGain.gain.setTargetAtTime(targetGain, c.currentTime, 0.14);
+
+    // 防止切換分頁回來時一次補播大量過期音符
+    if (this.nextTime < c.currentTime - 0.15) this.nextTime = c.currentTime + 0.04;
+
+    while (this.nextTime < c.currentTime + 0.14) {
+      const switched = (this.lastTrack && this.lastTrack !== key);
+      if (switched) this.lastTrack = key;
+      else if (!this.lastTrack) this.lastTrack = key;
+      this.playStep(this.step, this.nextTime, stepDur, tr, key, switched, transpose);
+      this.nextTime += stepDur;
+      this.step = (this.step + 1) % 64;
+    }
+  },
+
+  playCrash(t, gain = 0.22) {
+    const c = SFX.ctx;
+    const src = c.createBufferSource();
+    src.buffer = SFX.noiseBuf;
+    const hp = c.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.setValueAtTime(3400, t);
+    const g = c.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+    src.connect(hp); hp.connect(g); g.connect(SFX.bgmGain);
+    src.start(t); src.stop(t + 0.7);
+  },
+
+  playTom(t, startHz, gain = 0.34) {
+    const c = SFX.ctx;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(startHz, t);
+    osc.frequency.exponentialRampToValueAtTime(startHz * 0.45, t + 0.14);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(g); g.connect(SFX.bgmGain);
+    osc.start(t); osc.stop(t + 0.18);
+  },
+
+  // 🎺 史詩交響銅管重擊和弦 (Boss 戰專屬氣勢層！)
+  playBrassStab(t, chord, dur, transpose = 0) {
+    const c = SFX.ctx;
+    const dest = SFX.bgmGain;
+    const fx = SFX.fxSend;
+    chord.forEach(midi => {
+      const freq = midiToHz(midi + transpose);
+      [-9, 0, 9].forEach(det => {
+        const osc = c.createOscillator();
+        const flt = c.createBiquadFilter();
+        const g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.detune.setValueAtTime(det, t);
+        flt.type = 'lowpass';
+        flt.Q.value = 2.5;
+        flt.frequency.setValueAtTime(480, t);
+        flt.frequency.exponentialRampToValueAtTime(3400, t + 0.045);
+        flt.frequency.exponentialRampToValueAtTime(900, t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.058, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(flt); flt.connect(g);
+        g.connect(dest); g.connect(fx);
+        osc.start(t); osc.stop(t + dur + 0.04);
+      });
+    });
+  },
+
+  playStep(s, t, dur, tr, key, switched, transpose = 0) {
+    const c = SFX.ctx;
+    const dest = SFX.bgmGain;
+    const fx = SFX.fxSend;
+    const bar = Math.floor(s / 16);
+    const stepInBar = s % 16;
+
+    // 🌌 專屬：#1 星艦待命曲（柔和科幻艦橋氛圍、星光音樂盒琶音與緩慢心跳脈衝）
+    if (key === 'menu') {
+      const chord = tr.chords[bar];
+      // 1. 寬廣溫暖太空和弦 Pad（緩慢湧現、低通柔化）
+      if (stepInBar === 0) {
+        const padDur = dur * 16.4;
+        chord.forEach(midi => {
+          const freq = midiToHz(midi);
+          [-5, 5].forEach(det => {
+            const osc = c.createOscillator();
+            const flt = c.createBiquadFilter();
+            const g = c.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, t);
+            osc.detune.setValueAtTime(det, t);
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(760, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(tr.padGain * 0.42, t + dur * 3.6);
+            g.gain.exponentialRampToValueAtTime(0.001, t + padDur);
+            osc.connect(flt); flt.connect(g);
+            g.connect(dest); g.connect(fx);
+            osc.start(t); osc.stop(t + padDur + 0.06);
+          });
+        });
+      }
+      // 2. 溫潤心跳次低音脈衝（每小節第 0、8 拍）
+      if (stepInBar === 0 || stepInBar === 8) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(92, t);
+        osc.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+        g.gain.setValueAtTime(0.24, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(g); g.connect(dest);
+        osc.start(t); osc.stop(t + 0.24);
+      }
+      // 3. 輕柔星塵砂槌（偶數拍細微律動）
+      if (stepInBar % 4 === 2) {
+        const src = c.createBufferSource();
+        src.buffer = SFX.noiseBuf;
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.setValueAtTime(8200, t);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.032, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+        src.connect(hp); hp.connect(g); g.connect(dest);
+        src.start(t); src.stop(t + 0.055);
+      }
+      // 4. 溫暖深沉低音柱
+      const bMidi = tr.bass[s];
+      if (bMidi) {
+        const osc = c.createOscillator();
+        const flt = c.createBiquadFilter();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(midiToHz(bMidi), t);
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(tr.bassCutoff, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.18, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur * 3.4);
+        osc.connect(flt); flt.connect(g); g.connect(dest);
+        osc.start(t); osc.stop(t + dur * 3.6);
+      }
+      // 5. 晶瑩星光琶音（每兩步一顆，送入空間迴聲）
+      if (stepInBar % 2 === 0) {
+        const idx = (stepInBar / 2) % chord.length;
+        const arpMidi = chord[idx] + 24;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(midiToHz(arpMidi), t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(tr.arpGain, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur * 2.4);
+        osc.connect(g); g.connect(dest); g.connect(fx);
+        osc.start(t); osc.stop(t + dur * 2.5);
+      }
+      // 6. 漂浮星際主旋律（柔和正弦波＋延遲殘響）
+      const lMidi = tr.lead[s];
+      if (lMidi) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(midiToHz(lMidi), t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.072, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur * 3.8);
+        osc.connect(g); g.connect(dest); g.connect(fx);
+        osc.start(t); osc.stop(t + dur * 4.0);
+      }
+      return;
+    }
+
+    const isBoss = (key === 'boss' || key === 'boss2');
+    const isBoss2 = (key === 'boss2');
+    const isHyper = (key === 'hyper');
+    const isIntense = (key === 'intense' || isBoss || isHyper);
+
+    // 0. 循環起點、切換戰況或二段魔王重拍炸開 Crash 鈸
+    if (s === 0 || switched || (isBoss2 && stepInBar === 0 && bar % 2 === 0)) {
+      this.playCrash(t, isBoss ? 0.28 : (isIntense ? 0.24 : 0.17));
+    }
+
+    // 1. 🌌 厚實太空和弦 Pad（每小節第 0 拍鋪底）
+    if (stepInBar === 0) {
+      const chord = tr.chords[bar];
+      const padDur = dur * 15.6;
+      chord.forEach(midi => {
+        const freq = midiToHz(midi + transpose);
+        [-5, 5].forEach(det => {
+          const osc = c.createOscillator();
+          const flt = c.createBiquadFilter();
+          const g = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, t);
+          osc.detune.setValueAtTime(det, t);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(isIntense ? 1450 : 1050, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(tr.padGain * 0.5, t + dur * 2.2);
+          g.gain.exponentialRampToValueAtTime(0.001, t + padDur);
+          osc.connect(flt); flt.connect(g);
+          g.connect(dest); g.connect(fx);
+          osc.start(t); osc.stop(t + padDur + 0.05);
+        });
+      });
+    }
+
+    // 1B. 🎺 Boss 戰史詩交響銅管齊奏（重拍 0、6、12 強攻！）
+    if (tr.brass && (stepInBar === 0 || stepInBar === 6 || (isBoss2 && stepInBar === 12))) {
+      this.playBrassStab(t, tr.chords[bar], dur * (stepInBar === 0 ? 4.2 : 2.6), transpose);
+    }
+
+    // 2. 🥊 重低音 Punch Kick（Boss 二階段全速金屬雙踏大鼓！）
+    const isFillZone = isBoss2 ? (s >= 56) : (s >= 58);
+    const kickHit = !isFillZone && (
+      isBoss2
+        ? (stepInBar % 2 === 0)
+        : (isBoss
+          ? (stepInBar % 4 === 0 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14)
+          : (isHyper
+            ? (stepInBar % 4 === 0 || stepInBar === 14)
+            : (isIntense
+              ? (stepInBar % 4 === 0 || stepInBar === 14 || (bar % 2 === 1 && stepInBar === 10))
+              : (stepInBar % 4 === 0 || (bar === 3 && stepInBar === 14)))))
+    );
+    if (kickHit) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isBoss ? 172 : (isIntense ? 162 : 145), t);
+      osc.frequency.exponentialRampToValueAtTime(34, t + 0.12);
+      g.gain.setValueAtTime(isBoss ? 0.72 : 0.58, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+      osc.connect(g); g.connect(dest);
+      osc.start(t); osc.stop(t + 0.19);
+
+      const click = c.createOscillator();
+      const cg = c.createGain();
+      click.type = 'triangle';
+      click.frequency.setValueAtTime(1350, t);
+      click.frequency.exponentialRampToValueAtTime(220, t + 0.018);
+      cg.gain.setValueAtTime(isBoss ? 0.24 : 0.18, t);
+      cg.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+      click.connect(cg); cg.connect(dest);
+      click.start(t); click.stop(t + 0.025);
+    }
+
+    // 3. 🥁 軍鼓 Snare & 第 4 小節尾端 Tom 筒鼓過門 Fill！
+    if (isFillZone) {
+      if (isBoss2 && (s === 56 || s === 57)) this.playTom(t, 290, 0.36);
+      if (s === 58) this.playTom(t, 240, 0.36);
+      if (s === 59 && isBoss) this.playTom(t, 210, 0.34);
+      if (s === 60) this.playTom(t, 185, 0.40);
+      if (s === 61 && isBoss) this.playTom(t, 160, 0.38);
+      if (s === 62) this.playTom(t, 135, 0.44);
+      if (s === 63) this.playTom(t, 110, 0.48);
+    } else if (stepInBar === 4 || stepInBar === 12) {
+      const src = c.createBufferSource();
+      src.buffer = SFX.noiseBuf;
+      const flt = c.createBiquadFilter();
+      flt.type = 'bandpass'; flt.frequency.setValueAtTime(1750, t);
+      const g = c.createGain();
+      g.gain.setValueAtTime(isBoss ? 0.42 : (isIntense ? 0.36 : 0.28), t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      src.connect(flt); flt.connect(g); g.connect(dest);
+      src.start(t); src.stop(t + 0.17);
+
+      const body = c.createOscillator();
+      const bg = c.createGain();
+      body.type = 'triangle';
+      body.frequency.setValueAtTime(225, t);
+      body.frequency.exponentialRampToValueAtTime(115, t + 0.08);
+      bg.gain.setValueAtTime(0.28, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+      body.connect(bg); bg.connect(dest);
+      body.start(t); body.stop(t + 0.11);
+    }
+
+    // 4. 💿 16分 Hi-Hat 律動
+    if (!isFillZone && (stepInBar % 2 === 0 || isIntense)) {
+      const open = (stepInBar % 4 === 2);
+      const src = c.createBufferSource();
+      src.buffer = SFX.noiseBuf;
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.setValueAtTime(7500, t);
+      const g = c.createGain();
+      g.gain.setValueAtTime(open ? 0.12 : 0.055, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + (open ? 0.08 : 0.03));
+      src.connect(hp); hp.connect(g); g.connect(dest);
+      src.start(t); src.stop(t + 0.09);
+    }
+
+    // 5. 🎸 滾動低音 Synthwave / Metal Bass（低通共振濾波）
+    const bMidi = tr.bass[s];
+    if (bMidi) {
+      const osc = c.createOscillator();
+      const flt = c.createBiquadFilter();
+      const g = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(midiToHz(bMidi + transpose), t);
+      flt.type = 'lowpass';
+      flt.Q.value = isBoss ? 6.5 : (isIntense ? 5.2 : 3.4);
+      flt.frequency.setValueAtTime(tr.bassCutoff, t);
+      flt.frequency.exponentialRampToValueAtTime(175, t + dur * 0.9);
+      g.gain.setValueAtTime(isBoss ? 0.34 : (isIntense ? 0.30 : 0.26), t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.94);
+      osc.connect(flt); flt.connect(g); g.connect(dest);
+      osc.start(t); osc.stop(t + dur);
+    }
+
+    // 6. ✨ 高速 16 分星光琶音（光流暴走時升高八度超閃亮！）
+    const chord = tr.chords[bar];
+    const arpPattern = isHyper ? [0, 1, 2, 1, 2, 0, 1, 2] : [0, 1, 2, 1, 0, 2, 1, 2];
+    const arpOct = isHyper ? 24 : 12;
+    const arpMidi = chord[arpPattern[stepInBar % 8]] + arpOct + (stepInBar % 4 === 3 ? 12 : 0) + transpose;
+    if (arpMidi) {
+      const osc = c.createOscillator();
+      const flt = c.createBiquadFilter();
+      const g = c.createGain();
+      osc.type = isHyper ? 'square' : (isIntense ? 'sawtooth' : 'triangle');
+      osc.frequency.setValueAtTime(midiToHz(arpMidi), t);
+      flt.type = 'lowpass'; flt.frequency.setValueAtTime(isHyper ? 5200 : 3400, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(tr.arpGain, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.85);
+      osc.connect(flt); flt.connect(g);
+      g.connect(dest); g.connect(fx);
+      osc.start(t); osc.stop(t + dur);
+    }
+
+    // 7. 🎹 雙重失諧英雄主旋律（Lead，送進 Delay 空間迴聲！）
+    const lMidi = tr.lead[s];
+    if (lMidi) {
+      const lFreq = midiToHz(lMidi + transpose);
+      [-8, 8].forEach(det => {
+        const osc = c.createOscillator();
+        const flt = c.createBiquadFilter();
+        const g = c.createGain();
+        osc.type = tr.leadType;
+        osc.frequency.setValueAtTime(lFreq, t);
+        osc.detune.setValueAtTime(det, t);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(isBoss ? 4600 : (isIntense ? 3800 : 2800), t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(isBoss ? 0.115 : (isIntense ? 0.105 : 0.09), t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur * 2.1);
+        osc.connect(flt); flt.connect(g);
+        g.connect(dest); g.connect(fx);
+        osc.start(t); osc.stop(t + dur * 2.2);
+      });
+    }
+  }
 };
 
 // ============================================================
@@ -711,7 +1664,7 @@ const GAME_CLOUD_ID = 'prime';
 
 const LB_KEY = 'prime_flight_v2_scores';
 const BOARD_DEFS = [
-  { key: 'trial',   label: '🚀 60秒試煉' },
+  { key: 'trial',   label: '🌌 星際闖關' },
   { key: 'endless', label: '♾️ 無盡衝分' },
   { key: 'versus',  label: '⚔️ 雙人對戰' },
   { key: 'cpu',     label: '🤖 挑戰電腦' }
@@ -866,7 +1819,8 @@ function updateMenuRecords() {
   const pickTop = (k) => (hasCloud && cloudCache[k] && cloudCache[k].length) ? cloudCache[k][0] : (b[k] || [])[0];
   const tag = hasCloud ? '☁️' : '🏆';
   const fmt = (top) => top ? `${tag} 最高：${top.name} · ${top.score} 分` : `${tag} 最高紀錄：尚無`;
-  document.getElementById('rec-trial').textContent = fmt(pickTop('trial'));
+  const tTop = pickTop('trial');
+  document.getElementById('rec-trial').textContent = `⭐ ${getTotalStars()}/18 · ${tTop ? `${tag} ${tTop.score}分` : '開始闖關'}`;
   document.getElementById('rec-endless').textContent = fmt(pickTop('endless'));
   const vTop = pickTop('versus'), cTop = pickTop('cpu');
   document.getElementById('rec-versus').textContent = (vTop || cTop)
@@ -885,18 +1839,23 @@ let isPaused = false;
 let isGameOver = false;
 let isDemoMode = false;
 
-let gameMode = 'trial';      // 'trial' | 'endless' | 'versus'
+let gameMode = 'trial';      // 'trial' (6大關卡) | 'endless' | 'versus'
 let splitType = 'none';      // 'none' | 'horizontal' | 'vertical'
+let currentStageId = 1;
+let currentStage = STAGES[0];
 let isP2Cpu = false;
 let cpuDiff = 'medium';
 let numCap = 100;
-let lastLaunchArgs = { mode: 'trial', split: 'none' };
+let lastLaunchArgs = { mode: 'trial', split: 'none', stageId: 1 };
 
 let gameTime = 0;
 let trialLimit = 60;
 let orbTimer = 0;
 let twinTimer = 11;
 let itemTimer = 14;
+let sieveTimer = 11;
+let enemyTimer = 12;
+let bhPulseTimer = 14;
 let bossCooldown = 36;
 let trialBossSpawned = false;
 let screenShake = 0;
@@ -912,9 +1871,13 @@ let playerNameCache = localStorage.getItem('prime_flight_player_name') || '光�
 let players = [];
 let orbs = [];
 let meteors = [];
+let enemies = [];         // 逆向射擊敵機（散彈 / 雷射 / 閃電）
+let enemyBullets = [];    // 散彈型敵機光彈
+let enemyBeams = [];      // 雷射型敵機貫穿死光柱
+let enemyLightnings = []; // 閃電型敵機電弧雷擊
 let powerups = [];
 let hazards = [];       // 黑洞 / 迷霧干擾
-let lasers = [];        // 質因數約分雷射
+let lasers = [];        // 質因數約分雷射 & 敵機反擊雷射
 let floatTexts = [];
 let particles = [];
 let stars = [];
@@ -934,11 +1897,19 @@ const ENERGY_DRAIN = 4.6;
 const MAX_ENERGY = 100;
 
 // ============================================================
-// 5. 輸入事件（e.code 全相容 + 獨立 pointer/touch 多指追蹤）
+// 5. 輸入事件（e.code 全相容 + 獨立 pointer/touch 多指追蹤 + 選單音訊自動解鎖）
 // ============================================================
+function unlockMenuAudio() {
+  if (SFX.audioMode < 2 || isDemoMode) return;
+  const c = SFX.ensure();
+  if (!c) return;
+  if (isInMenu && !BGM.running) BGM.start();
+}
+
 window.addEventListener('keydown', (e) => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   lastInputTs = Date.now();
+  unlockMenuAudio();
   if (isDemoMode) { resetToMenu(); return; }
   if (e.code === 'Escape' && !isInMenu && !isGameOver) { e.preventDefault(); togglePause(); return; }
   if (e.code === 'KeyM' && !e.repeat) { toggleMute(); return; }
@@ -957,7 +1928,8 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-window.addEventListener('mousedown', () => { lastInputTs = Date.now(); if (isDemoMode) resetToMenu(); });
+window.addEventListener('mousedown', () => { lastInputTs = Date.now(); unlockMenuAudio(); if (isDemoMode) resetToMenu(); });
+window.addEventListener('touchstart', () => { lastInputTs = Date.now(); unlockMenuAudio(); }, { passive: true });
 
 canvas.addEventListener('touchstart', (e) => {
   e.preventDefault();
@@ -1024,7 +1996,8 @@ window.triggerDashTouch = function(pid, e) {
 setInterval(() => {
   const lbClosed = document.getElementById('lb-modal').classList.contains('hidden');
   const cloudClosed = document.getElementById('cloud-modal').classList.contains('hidden');
-  if (isInMenu && !isDemoMode && lbClosed && cloudClosed) {
+  const stageClosed = document.getElementById('stage-modal').classList.contains('hidden');
+  if (isInMenu && !isDemoMode && lbClosed && cloudClosed && stageClosed) {
     if (Date.now() - lastInputTs > 25000) startDemoMode();
   }
 }, 1000);
@@ -1140,10 +2113,12 @@ class Player {
     this.mistakes = {};      // 記錄誤撞合數次數
     this.twinsDone = 0;
     this.bossesKilled = 0;
+    this.enemiesKilled = 0;
     this.trailAcc = 0;
     this.hyperTime = 0;      // 5 連擊光流暴走（磁鐵＋無敵撞碎）
     this.shieldCount = 0;    // 護盾層數
     this.slowTime = 0;       // 冰凍減速時間
+    this.shockTime = 0;      // 被閃電擊中的短暫麻痺減速
     this.dashTime = 0;       // 主動衝刺無敵
     this.dashCd = 0;
     this.invuln = 0;
@@ -1165,8 +2140,9 @@ class Player {
   triggerDash() {
     if (!this.alive || this.dashCd > 0) return;
     this.dashTime = 0.24;
-    this.dashCd = 2.6;
-    this.invuln = Math.max(this.invuln, 0.3);
+    this.dashCd = 2.0;
+    this.shockTime = 0; // 衝刺可立即解除麻痺！
+    this.invuln = Math.max(this.invuln, 0.32);
     SFX.dash();
     for (let i = 0; i < 12; i++) {
       createParticle(this.x, this.y, '#67e8f9', (Math.random()-0.5)*280, (Math.random()-0.5)*280, 6 * gameScale);
@@ -1204,6 +2180,7 @@ class Player {
   getAIInput() {
     const myOrbs = orbs.filter(o => o.targetId === this.id && !o.del);
     const myMeteors = meteors.filter(m => m.targetId === this.id && !m.del);
+    const myBullets = enemyBullets.filter(eb => eb.targetId === this.id && !eb.del);
     const vision = (this.diff === 'easy' ? 420 : (this.diff === 'medium' ? 680 : 1800)) * gameScale;
 
     let candidates = myOrbs.filter(o => {
@@ -1213,7 +2190,7 @@ class Player {
     });
     candidates.sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y));
 
-    let threats = [...myMeteors];
+    let threats = [...myMeteors, ...myBullets];
     if (this.diff !== 'easy' && this.hyperTime <= 0) {
       threats = threats.concat(myOrbs.filter(o => !o.isPrime));
     }
@@ -1244,6 +2221,7 @@ class Player {
     if (!this.alive) return;
     if (this.hyperTime > 0) this.hyperTime = Math.max(0, this.hyperTime - dt);
     if (this.slowTime > 0) this.slowTime = Math.max(0, this.slowTime - dt);
+    if (this.shockTime > 0) this.shockTime = Math.max(0, this.shockTime - dt);
     if (this.dashTime > 0) this.dashTime = Math.max(0, this.dashTime - dt);
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt);
     if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - dt);
@@ -1277,7 +2255,7 @@ class Player {
       }
     });
 
-    const spdMult = (this.dashTime > 0 ? 2.15 : 1) * (this.hyperTime > 0 ? 1.2 : 1);
+    const spdMult = (this.dashTime > 0 ? 2.15 : 1) * (this.hyperTime > 0 ? 1.2 : 1) * (this.shockTime > 0 ? 0.58 : 1);
     const spd = BASE_PLAYER_SPD * gameScale * spdMult;
     this.x += dx * spd * dt;
     this.y += dy * spd * dt;
@@ -1378,38 +2356,45 @@ class Orb {
       this.number = opts.number;
       this.isPrime = isPrime(this.number);
     } else {
-      const cap = getActiveNumCap();
-      const validPrimes = ALL_PRIMES.filter(p => p <= cap);
+      const range = getActiveNumRange();
+      const validPrimes = ALL_PRIMES.filter(p => p >= range.min && p <= range.max);
       if (Math.random() < (opts.primeBias ?? 0.48)) {
         // Boss 戰時優先出能整除 Boss 的質因數
-        if (activeBoss && gameMode !== 'versus' && Math.random() < 0.62) {
+        if (activeBoss && gameMode !== 'versus' && Math.random() < 0.65) {
           const pfs = getPrimeFactorsUnique(activeBoss.value);
           this.number = pfs[Math.floor(Math.random() * pfs.length)];
         } else {
-          this.number = validPrimes[Math.floor(Math.random() * validPrimes.length)];
+          this.number = validPrimes[Math.floor(Math.random() * validPrimes.length)] || 2;
         }
         this.isPrime = true;
       } else {
-        // 35% 機率出經典「偽質數陷阱」(51, 57, 87, 91...) 強化學習！
-        const trickyPool = TRICKY_COMPOSITES.filter(n => n <= cap);
-        if (trickyPool.length > 0 && Math.random() < 0.35) {
+        // 依關卡機率出經典「偽質數陷阱」(51, 57, 87, 91...) 強化學習！
+        const trickyRate = (gameMode === 'trial' && currentStage) ? currentStage.trickyBias : 0.35;
+        const trickyPool = TRICKY_COMPOSITES.filter(n => n >= range.min && n <= range.max);
+        if (trickyPool.length > 0 && Math.random() < trickyRate) {
           this.number = trickyPool[Math.floor(Math.random() * trickyPool.length)];
         } else {
-          let n;
-          do { n = Math.floor(Math.random() * cap) + 1; } while (isPrime(n));
+          let n, guard = 0;
+          do {
+            n = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+            guard++;
+          } while (isPrime(n) && guard < 40);
+          if (isPrime(n)) n = Math.min(range.max, n + 1);
           this.number = n;
         }
         this.isPrime = false;
       }
     }
 
+    this.fogHidden = !!opts.fogHidden;
     const baseR = this.kind === 'gold' ? 21 : (this.kind === 'twin' ? 25 : (21 + Math.random() * 14));
     this.radius = baseR * gameScale;
     this.fontSize = Math.floor(this.radius * 0.88);
 
+    const stMult = (gameMode === 'trial' && currentStage) ? currentStage.speedMult : 1;
     const speedBoost = 1 + Math.min(0.55, gameTime / 180);
-    const kMult = this.kind === 'gold' ? 1.38 : (this.kind === 'tricky' ? 1.2 : 1);
-    this.speed = (BASE_ORB_SPD + Math.random() * 44) * gameScale * speedBoost * kMult;
+    const kMult = this.kind === 'gold' ? 1.38 : (this.kind === 'tricky' ? 1.18 : 1);
+    this.speed = (BASE_ORB_SPD + Math.random() * 42) * gameScale * speedBoost * kMult * stMult;
 
     // 視覺配色：不要用顏色直接洩漏質數/合數答案，保留思考樂趣！(僅特殊球有特效框)
     if (this.kind === 'gold') {
@@ -1477,15 +2462,20 @@ class Orb {
     }
   }
 
-  draw() {
+  draw(owner) {
     ctx.save();
     ctx.translate(this.x, this.y);
+    const masked = this.fogHidden && owner && (Math.hypot(owner.x - this.x, owner.y - this.y) > Math.max(260, canvas.width * 0.42));
     ctx.shadowBlur = this.kind === 'gold' ? 28 : 16;
-    ctx.shadowColor = this.color;
-    ctx.fillStyle = this.color;
+    ctx.shadowColor = masked ? '#94a3b8' : this.color;
+    ctx.fillStyle = masked ? '#334155' : this.color;
     ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2); ctx.fill();
 
-    if (this.kind === 'gold' || this.kind === 'twin') {
+    if (masked) {
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2.5 * gameScale;
+      ctx.stroke();
+    } else if (this.kind === 'gold' || this.kind === 'twin') {
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 3 * gameScale;
       ctx.stroke();
@@ -1496,11 +2486,11 @@ class Orb {
     }
 
     ctx.shadowBlur = 0;
-    ctx.fillStyle = this.textColor;
+    ctx.fillStyle = masked ? '#f8fafc' : this.textColor;
     ctx.font = `900 ${this.fontSize}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(this.number, 0, 1);
+    ctx.fillText(masked ? '?' : this.number, 0, 1);
     ctx.restore();
   }
 }
@@ -1606,12 +2596,417 @@ class Powerup {
   }
 }
 
-// 合數大魔王 Boss (單人模式專屬！吃質因數發射約分雷射擊破)
+// ============================================================
+// 三種逆向射擊敵機武器系統：🔴 散彈型 / 🟣 雷射型 / ⚡ 閃電型
+// ============================================================
+class EnemyBullet {
+  constructor(targetId, bounds, x, y, vx, vy, color = '#fb7185') {
+    this.targetId = targetId;
+    this.bounds = bounds;
+    this.x = x; this.y = y;
+    this.vx = vx; this.vy = vy;
+    this.color = color;
+    this.radius = 8.5 * gameScale;
+    this.del = false;
+  }
+  update(dt, owner) {
+    const slowMult = (owner && owner.slowTime > 0) ? 0.55 : 1;
+    this.x += this.vx * dt * slowMult;
+    this.y += this.vy * dt * slowMult;
+    if (this.x < this.bounds.minX - 40 || this.x > this.bounds.maxX + 40 ||
+        this.y < this.bounds.minY - 40 || this.y > this.bounds.maxY + 40) {
+      this.del = true;
+    }
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(Math.atan2(this.vy, this.vx));
+    ctx.shadowBlur = 16; ctx.shadowColor = this.color;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, this.radius * 1.65, this.radius * 0.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(3 * gameScale, 0, this.radius * 0.72, this.radius * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// 🟣 雷射型敵機：貫穿全場的高能雷射柱（先瞄準預警 0.95s，再持續灼燒 0.72s）
+class EnemyBeam {
+  constructor(fighter) {
+    this.fighter = fighter;
+    this.targetId = fighter.targetId;
+    this.bounds = fighter.bounds;
+    this.dir = { ...fighter.moveDir };
+    this.x = fighter.x;
+    this.y = fighter.y;
+    this.phase = 'charge'; // 'charge' | 'fire'
+    this.timer = 0.95;
+    this.del = false;
+  }
+  update(dt) {
+    if (this.fighter && !this.fighter.del) {
+      this.x = this.fighter.x;
+      this.y = this.fighter.y;
+    } else if (this.phase === 'charge') {
+      // 蓄力時若敵機被打爆，雷射直接中斷！
+      this.del = true;
+      return;
+    }
+    this.timer -= dt;
+    if (this.timer <= 0) {
+      if (this.phase === 'charge') {
+        this.phase = 'fire';
+        this.timer = 0.72;
+        screenShake = Math.max(screenShake, 7);
+        SFX.beamFire();
+      } else {
+        this.del = true;
+      }
+    }
+  }
+  getEndpoints() {
+    const b = this.bounds;
+    if (this.dir.x < 0) return { x1: this.x, y1: this.y, x2: b.minX - 10, y2: this.y };
+    if (this.dir.x > 0) return { x1: this.x, y1: this.y, x2: b.maxX + 10, y2: this.y };
+    if (this.dir.y > 0) return { x1: this.x, y1: this.y, x2: this.x, y2: b.maxY + 10 };
+    return { x1: this.x, y1: this.y, x2: this.x, y2: b.minY - 10 };
+  }
+  draw() {
+    const ep = this.getEndpoints();
+    ctx.save();
+    if (this.phase === 'charge') {
+      const pulse = 0.45 + 0.45 * Math.sin(gameTime * 28);
+      ctx.strokeStyle = `rgba(232, 121, 249, ${pulse})`;
+      ctx.lineWidth = 3 * gameScale;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.moveTo(ep.x1, ep.y1); ctx.lineTo(ep.x2, ep.y2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#f0abfc';
+      ctx.shadowBlur = 22; ctx.shadowColor = '#d946ef';
+      ctx.beginPath(); ctx.arc(this.x, this.y, (10 + (1 - this.timer) * 10) * gameScale, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const w = (22 + Math.sin(gameTime * 60) * 5) * gameScale;
+      ctx.shadowBlur = 32; ctx.shadowColor = '#d946ef';
+      ctx.strokeStyle = '#c026d3';
+      ctx.lineWidth = w;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ep.x1, ep.y1); ctx.lineTo(ep.x2, ep.y2); ctx.stroke();
+
+      ctx.strokeStyle = '#fae8ff';
+      ctx.lineWidth = w * 0.42;
+      ctx.beginPath(); ctx.moveTo(ep.x1, ep.y1); ctx.lineTo(ep.x2, ep.y2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// ⚡ 閃電型敵機：鎖定雷擊區＋高壓鋸齒閃電鏈（命中扣能並短暫麻痺減速）
+class EnemyLightning {
+  constructor(fighter, tx, ty) {
+    this.fighter = fighter;
+    this.targetId = fighter.targetId;
+    this.bounds = fighter.bounds;
+    this.sx = fighter.x; this.sy = fighter.y;
+    this.tx = tx; this.ty = ty;
+    this.radius = 66 * gameScale;
+    this.phase = 'warn'; // 'warn' | 'strike'
+    this.timer = 0.85;
+    this.hitChecked = false;
+    this.del = false;
+    this.boltPts = [];
+  }
+  buildBolt() {
+    this.boltPts = [{ x: this.sx, y: this.sy }];
+    const segs = 9;
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      const bx = this.sx + (this.tx - this.sx) * t + (Math.random() - 0.5) * 44 * gameScale;
+      const by = this.sy + (this.ty - this.sy) * t + (Math.random() - 0.5) * 44 * gameScale;
+      this.boltPts.push({ x: bx, y: by });
+    }
+    this.boltPts.push({ x: this.tx, y: this.ty });
+  }
+  update(dt) {
+    if (this.fighter && !this.fighter.del) {
+      this.sx = this.fighter.x; this.sy = this.fighter.y;
+    } else if (this.phase === 'warn') {
+      // 敵機蓄力時被擊落，閃電自動消散！
+      this.del = true;
+      return;
+    }
+    this.timer -= dt;
+    if (this.phase === 'strike') this.buildBolt();
+    if (this.timer <= 0) {
+      if (this.phase === 'warn') {
+        this.phase = 'strike';
+        this.timer = 0.36;
+        this.buildBolt();
+        SFX.zap();
+        screenShake = Math.max(screenShake, 8);
+        for (let i = 0; i < 18; i++) {
+          createParticle(this.tx, this.ty, i % 2 === 0 ? '#fde047' : '#38bdf8', (Math.random()-0.5)*340, (Math.random()-0.5)*340, 6 * gameScale);
+        }
+      } else {
+        this.del = true;
+      }
+    }
+  }
+  draw() {
+    ctx.save();
+    if (this.phase === 'warn') {
+      const prog = 1 - Math.max(0, this.timer / 0.85);
+      ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + prog * 0.55})`;
+      ctx.lineWidth = 3 * gameScale;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(this.tx, this.ty, this.radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 內縮鎖定圈
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5 * gameScale;
+      ctx.beginPath(); ctx.arc(this.tx, this.ty, Math.max(6, this.radius * (1 - prog)), 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = `900 ${18 * gameScale}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚡', this.tx, this.ty);
+    } else {
+      // 高壓鋸齒閃電鏈
+      ctx.shadowBlur = 28; ctx.shadowColor = '#38bdf8';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 6 * gameScale;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      this.boltPts.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5 * gameScale;
+      ctx.stroke();
+
+      // 落雷衝擊圓環
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+      ctx.beginPath(); ctx.arc(this.tx, this.ty, this.radius, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3.5 * gameScale;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+class EnemyFighter {
+  constructor(targetPlayer, variant = 'spread', opts = {}) {
+    this.targetId = targetPlayer.id;
+    this.bounds = targetPlayer.bounds;
+    this.variant = variant; // 'spread' (散彈型) | 'laser' (雷射型) | 'lightning' (閃電型)
+    this.spreadCount = opts.spreadCount || 5;
+    this.maxHp = variant === 'spread' ? 2 : 3;
+    this.hp = this.maxHp;
+    this.radius = (variant === 'laser' ? 27 : 25) * gameScale;
+    this.moveDir = { x: -targetPlayer.facing.x, y: -targetPlayer.facing.y };
+    this.speed = (variant === 'laser' ? 105 : (variant === 'lightning' ? 122 : 112)) * gameScale;
+    this.fireCd = opts.delay ?? (1.1 + Math.random() * 0.6);
+    this.chargeTime = 0;
+    this.holdTime = 0; // 雷射艦開火時暫停懸停
+    this.shotsLeft = variant === 'laser' ? 2 : 3;
+    this.hitFlash = 0;
+    this.del = false;
+
+    const b = this.bounds;
+    const padY = (b.minY === 0) ? 95 * gameScale : 55 * gameScale;
+    const laneFrac = opts.laneFrac ?? (0.18 + Math.random() * 0.64);
+    if (this.moveDir.x !== 0) {
+      this.x = this.moveDir.x < 0 ? b.maxX + 48 : b.minX - 48;
+      this.y = b.minY + padY + laneFrac * Math.max(40, b.maxY - b.minY - padY - 60 * gameScale);
+    } else {
+      this.x = b.minX + 60 * gameScale + laneFrac * Math.max(40, b.maxX - b.minX - 120 * gameScale);
+      this.y = this.moveDir.y < 0 ? b.maxY + 48 : b.minY - 48;
+    }
+  }
+
+  update(dt, owner) {
+    const slowMult = (owner && owner.slowTime > 0) ? 0.55 : 1;
+    const effDt = dt * slowMult;
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+
+    const b = this.bounds;
+    if (this.holdTime > 0) {
+      this.holdTime -= effDt;
+    } else {
+      // 雷射艦飛到射擊線（約 78% 處）會緩慢移動方便瞄準；射完子彈則全速離場
+      const leaveMult = this.shotsLeft <= 0 ? 2.25 : 1;
+      let moveFactor = leaveMult;
+      if (this.variant === 'laser' && this.shotsLeft > 0) {
+        const stopX = this.moveDir.x < 0 ? b.minX + (b.maxX - b.minX) * 0.78 : b.minX + (b.maxX - b.minX) * 0.22;
+        const stopY = this.moveDir.y > 0 ? b.minY + (b.maxY - b.minY) * 0.24 : b.minY + (b.maxY - b.minY) * 0.76;
+        if ((this.moveDir.x < 0 && this.x <= stopX) || (this.moveDir.x > 0 && this.x >= stopX) ||
+            (this.moveDir.y > 0 && this.y >= stopY) || (this.moveDir.y < 0 && this.y <= stopY)) {
+          moveFactor = 0.12;
+          if (owner && owner.alive && this.chargeTime <= 0) {
+            // 緩慢上下微調對準玩家
+            if (this.moveDir.x !== 0) this.y += Math.sign(owner.y - this.y) * 52 * gameScale * effDt;
+            else this.x += Math.sign(owner.x - this.x) * 52 * gameScale * effDt;
+          }
+        }
+      }
+      this.x += this.speed * this.moveDir.x * effDt * moveFactor;
+      this.y += this.speed * this.moveDir.y * effDt * moveFactor;
+    }
+
+    // 確保敵機在自己分屏內保持安全邊界
+    if (this.moveDir.x !== 0) {
+      const topLim = b.minY + (b.minY === 0 ? 84 * gameScale : 36 * gameScale);
+      this.y = Math.max(topLim, Math.min(b.maxY - 36 * gameScale, this.y));
+    }
+
+    const inside = this.x > b.minX + 32 && this.x < b.maxX - 32 && this.y > b.minY + 32 && this.y < b.maxY - 32;
+    if (inside && this.shotsLeft > 0 && owner && owner.alive) {
+      if (this.chargeTime > 0) {
+        this.chargeTime -= effDt;
+        if (this.chargeTime <= 0) {
+          this.fire(owner);
+          this.shotsLeft--;
+          this.fireCd = this.variant === 'laser' ? 2.4 : (this.variant === 'lightning' ? 2.1 : 1.75);
+        }
+      } else if (this.holdTime <= 0) {
+        this.fireCd -= effDt;
+        if (this.fireCd <= 0) {
+          if (this.variant === 'laser') {
+            // 雷射艦直接生成帶預警線的 EnemyBeam 並懸停 1.7 秒
+            enemyBeams.push(new EnemyBeam(this));
+            this.holdTime = 1.7;
+            this.shotsLeft--;
+            this.fireCd = 2.0;
+          } else if (this.variant === 'lightning') {
+            // 閃電戰機直接鎖定玩家當前位置生成預警雷擊圈
+            enemyLightnings.push(new EnemyLightning(this, owner.x, owner.y));
+            this.shotsLeft--;
+            this.fireCd = 2.1;
+          } else {
+            // 散彈機：0.55 秒紅光扇形蓄力預警後齊發
+            this.chargeTime = 0.55;
+          }
+        }
+      }
+    }
+
+    if (this.x < b.minX - 115 || this.x > b.maxX + 115 || this.y < b.minY - 115 || this.y > b.maxY + 115) {
+      this.del = true;
+    }
+  }
+
+  fire(owner) {
+    // 🔴 散彈型齊射（3 ~ 5 發寬扇形彈幕）
+    const bSpd = 295 * gameScale;
+    const baseAngle = Math.atan2(owner.y - this.y, owner.x - this.x);
+    const cnt = this.spreadCount;
+    const totalArc = cnt >= 5 ? 0.96 : (cnt === 4 ? 0.78 : 0.56);
+    for (let i = 0; i < cnt; i++) {
+      const off = cnt === 1 ? 0 : -totalArc / 2 + (totalArc * i) / (cnt - 1);
+      const ang = baseAngle + off;
+      enemyBullets.push(new EnemyBullet(
+        this.targetId, this.bounds,
+        this.x + Math.cos(ang) * this.radius,
+        this.y + Math.sin(ang) * this.radius,
+        Math.cos(ang) * bSpd,
+        Math.sin(ang) * bSpd,
+        '#fb7185'
+      ));
+    }
+    SFX.spreadShot();
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    const angle = Math.atan2(this.moveDir.y, this.moveDir.x);
+
+    // 散彈機蓄力預警光環
+    if (this.chargeTime > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 3 * gameScale;
+      ctx.shadowBlur = 20; ctx.shadowColor = '#f43f5e';
+      const r = this.radius * (1.1 + this.chargeTime * 1.2);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.scale(gameScale, gameScale);
+
+    if (this.variant === 'spread') {
+      // 🔴 散彈型：猩紅厚甲重翼戰機
+      const col = this.hitFlash > 0 ? '#fef08a' : '#ef4444';
+      ctx.shadowBlur = 22; ctx.shadowColor = col; ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(22, 0); ctx.lineTo(2, 20); ctx.lineTo(-16, 16);
+      ctx.lineTo(-9, 0); ctx.lineTo(-16, -16); ctx.lineTo(2, -20);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fecdd3';
+      ctx.beginPath(); ctx.arc(4, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+    } else if (this.variant === 'laser') {
+      // 🟣 雷射型：紫晶雙砲管菱形光束艦
+      const col = this.hitFlash > 0 ? '#fef08a' : '#c026d3';
+      ctx.shadowBlur = 24; ctx.shadowColor = '#d946ef'; ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(26, 6); ctx.lineTo(10, 14); ctx.lineTo(-20, 12);
+      ctx.lineTo(-12, 0); ctx.lineTo(-20, -12); ctx.lineTo(10, -14); ctx.lineTo(26, -6);
+      ctx.lineTo(14, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f0abfc';
+      ctx.beginPath(); ctx.arc(2, 0, 6, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // ⚡ 閃電型：金藍前掠翼高壓電弧戰機
+      const col = this.hitFlash > 0 ? '#fff' : '#facc15';
+      ctx.shadowBlur = 24; ctx.shadowColor = '#38bdf8'; ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(24, 0); ctx.lineTo(8, 8); ctx.lineTo(16, 20);
+      ctx.lineTo(-14, 10); ctx.lineTo(-8, 0); ctx.lineTo(-14, -10);
+      ctx.lineTo(16, -20); ctx.lineTo(8, -8);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(2, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 頭頂機型小標＋護甲血量條
+    const tagMap = { spread: '🔴散彈', laser: '🟣雷射', lightning: '⚡閃電' };
+    ctx.font = `900 ${11 * gameScale}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(tagMap[this.variant] || '敵機', 0, -this.radius - 19 * gameScale);
+
+    const barW = 38 * gameScale;
+    const segW = (barW - (this.maxHp - 1) * 3) / this.maxHp;
+    const hpCol = this.variant === 'laser' ? '#e879f9' : (this.variant === 'lightning' ? '#facc15' : '#f43f5e');
+    for (let i = 0; i < this.maxHp; i++) {
+      ctx.fillStyle = i < this.hp ? hpCol : 'rgba(255,255,255,0.22)';
+      ctx.fillRect(-barW / 2 + i * (segW + 3), -this.radius - 11 * gameScale, segW, 5 * gameScale);
+    }
+    ctx.restore();
+  }
+}
+
+// 合數大魔王 Boss (單人模式專屬！吃質因數發射約分雷射擊破；第6關支援二段變身)
 class CompositeBoss {
-  constructor(tier) {
-    const pool = BOSS_POOLS[Math.min(BOSS_POOLS.length - 1, tier)];
-    this.initialValue = pool[Math.floor(Math.random() * pool.length)];
+  constructor(tierOrVal, phase2Val = null) {
+    if (typeof tierOrVal === 'number' && tierOrVal >= 10) {
+      this.initialValue = tierOrVal;
+    } else {
+      const pool = BOSS_POOLS[Math.min(BOSS_POOLS.length - 1, tierOrVal || 0)];
+      this.initialValue = pool[Math.floor(Math.random() * pool.length)];
+    }
     this.value = this.initialValue;
+    this.phase2Val = phase2Val;
+    this.phase = 1;
     this.radius = 68 * gameScale;
     this.x = canvas.width + 110;
     this.targetX = canvas.width - 125 * gameScale;
@@ -1690,19 +3085,85 @@ function showBanner(msg, style = '') {
   bannerTimer = setTimeout(() => { el.classList.remove('show'); }, 2200);
 }
 
-function getActiveNumCap() {
-  if (gameMode === 'endless') {
-    if (gameTime < 25) return Math.min(numCap, 35);
-    if (gameTime < 55) return Math.min(numCap, 70);
-    if (gameTime < 90) return Math.min(numCap, 100);
-    return Math.max(numCap, 150);
+function getActiveNumRange() {
+  if (gameMode === 'trial' && currentStage) {
+    return { min: currentStage.minNum, max: currentStage.maxNum };
   }
-  return numCap;
+  if (gameMode === 'endless') {
+    if (gameTime < 25) return { min: 1, max: Math.min(numCap, 35) };
+    if (gameTime < 55) return { min: 1, max: Math.min(numCap, 70) };
+    if (gameTime < 90) return { min: 1, max: Math.min(numCap, 100) };
+    return { min: 1, max: Math.max(numCap, 150) };
+  }
+  return { min: 1, max: numCap };
 }
 
+function getActiveNumCap() { return getActiveNumRange().max; }
+
 // ============================================================
-// 9. 選單互動與遊戲啟動
+// 9. 選單互動、6 大星際關卡選單與遊戲啟動
 // ============================================================
+window.openStageSelect = function() {
+  lastInputTs = Date.now();
+  document.getElementById('game-over').classList.add('hidden');
+  renderStageSelect();
+  document.getElementById('stage-modal').classList.remove('hidden');
+};
+
+window.closeStageSelect = function() {
+  document.getElementById('stage-modal').classList.add('hidden');
+  if (!isInMenu) resetToMenu();
+};
+
+window.toggleFreeUnlock = function() {
+  const prog = loadProgress();
+  prog.freeUnlock = !prog.freeUnlock;
+  saveProgress(prog);
+  renderStageSelect();
+};
+
+function renderStageSelect() {
+  const prog = loadProgress();
+  const total = getTotalStars();
+  document.getElementById('stage-progress-sub').textContent = `已收集：⭐ ${total} / ${STAGES.length * 3} 顆星（點選任一已解鎖關卡出發！）`;
+  const fBtn = document.getElementById('btn-free-unlock');
+  fBtn.classList.toggle('active', prog.freeUnlock);
+  fBtn.textContent = prog.freeUnlock ? '🔓 自由選關：開啟' : '🔒 依序解鎖中';
+
+  document.getElementById('stage-grid').innerHTML = STAGES.map(st => {
+    const locked = !prog.freeUnlock && st.id > prog.unlockedMax;
+    const stars = prog.stars[st.id] || 0;
+    const best = prog.best[st.id] || 0;
+    const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    return `
+      <div class="stage-card ${locked ? 'locked' : ''} ${stars > 0 ? 'cleared' : ''}" onclick="${locked ? '' : `startStage(${st.id})`}">
+        <div class="st-top">
+          <span class="st-num">第 ${st.id} 關</span>
+          <span class="st-stars">${locked ? '🔒' : starStr}</span>
+        </div>
+        <div class="st-name">${st.name}</div>
+        <div class="st-range">數字範圍：${st.rangeLabel}</div>
+        <div class="st-desc">${st.desc}</div>
+        <div class="st-boss">
+          <span>${st.bossLabel}</span>
+          <span style="color:#4ade80;">${best ? best + '分' : ''}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.startStage = function(stageId) {
+  currentStageId = stageId;
+  currentStage = STAGES.find(s => s.id === stageId) || STAGES[0];
+  document.getElementById('stage-modal').classList.add('hidden');
+  startGame('trial', 'none', false, stageId);
+};
+
+window.startNextStage = function() {
+  const nextId = Math.min(STAGES.length, currentStageId + 1);
+  startStage(nextId);
+};
 window.setP2Cpu = function(isCpu) {
   lastInputTs = Date.now();
   isP2Cpu = isCpu;
@@ -1720,9 +3181,17 @@ window.setNumCap = function(cap) {
 };
 
 window.toggleMute = function() {
-  SFX.muted = !SFX.muted;
-  document.getElementById('btn-mute').textContent = SFX.muted ? '🔇' : '🔊';
-  document.getElementById('menu-mute-btn').textContent = SFX.muted ? '🔇 音效：靜音' : '🔊 音效：開啟';
+  // 三段循環：2(音樂+音效) -> 1(僅音效) -> 0(靜音)
+  SFX.audioMode = (SFX.audioMode + 2) % 3;
+  const hudTxt = SFX.audioMode === 2 ? '🔊' : (SFX.audioMode === 1 ? '🔈' : '🔇');
+  const menuTxt = SFX.audioMode === 2 ? '🔊 音樂＋音效' : (SFX.audioMode === 1 ? '🔈 僅音效' : '🔇 靜音');
+  document.getElementById('btn-mute').textContent = hudTxt;
+  document.getElementById('menu-mute-btn').textContent = menuTxt;
+  if (SFX.audioMode === 2 && !isDemoMode && (isInMenu || (!isPaused && !isGameOver))) {
+    BGM.start();
+  } else {
+    BGM.stop();
+  }
   document.activeElement?.blur();
 };
 
@@ -1730,14 +3199,19 @@ window.togglePause = function(force) {
   if (isInMenu || isGameOver || isDemoMode) return;
   isPaused = typeof force === 'boolean' ? force : !isPaused;
   document.getElementById('pause-screen').classList.toggle('hidden', !isPaused);
-  if (!isPaused) lastTs = performance.now();
+  if (isPaused) {
+    BGM.stop();
+  } else {
+    lastTs = performance.now();
+    BGM.start();
+  }
   document.activeElement?.blur();
 };
 
 window.restartLastMode = function() {
   document.getElementById('pause-screen').classList.add('hidden');
   document.getElementById('game-over').classList.add('hidden');
-  startGame(lastLaunchArgs.mode, lastLaunchArgs.split);
+  startGame(lastLaunchArgs.mode, lastLaunchArgs.split, false, lastLaunchArgs.stageId || 1);
 };
 
 window.startDemoMode = function() {
@@ -1745,14 +3219,22 @@ window.startDemoMode = function() {
   startGame('versus', 'horizontal', true);
 };
 
-window.startGame = function(selectedMode, selectedSplit = 'none', demo = false) {
+window.startGame = function(selectedMode, selectedSplit = 'none', demo = false, stageId = 1) {
   if (animId) { cancelAnimationFrame(animId); animId = null; }
   SFX.ensure();
 
   isDemoMode = demo;
   gameMode = selectedMode;
   splitType = selectedMode === 'versus' ? (selectedSplit || 'horizontal') : 'none';
-  if (!demo) lastLaunchArgs = { mode: gameMode, split: splitType };
+  if (selectedMode === 'trial') {
+    currentStageId = stageId || currentStageId || 1;
+    currentStage = STAGES.find(s => s.id === currentStageId) || STAGES[0];
+    trialLimit = currentStage.duration;
+  } else {
+    currentStage = null;
+    trialLimit = 60;
+  }
+  if (!demo) lastLaunchArgs = { mode: gameMode, split: splitType, stageId: currentStageId };
   cpuDiff = document.getElementById('cpu-diff-select').value;
 
   isInMenu = false;
@@ -1760,13 +3242,16 @@ window.startGame = function(selectedMode, selectedSplit = 'none', demo = false) 
   isGameOver = false;
   gameTime = 0;
   orbTimer = 0.2;
-  twinTimer = 10;
+  twinTimer = (currentStage && currentStage.twinBoost) ? 5.5 : 10;
   itemTimer = 13;
+  sieveTimer = 9.5;
+  enemyTimer = (currentStage && currentStage.enemyTypes) ? 6.5 : 20;
+  bhPulseTimer = 13;
   bossCooldown = 34;
   trialBossSpawned = false;
   screenShake = 0;
 
-  orbs = []; meteors = []; powerups = []; hazards = []; lasers = [];
+  orbs = []; meteors = []; enemies = []; enemyBullets = []; enemyBeams = []; enemyLightnings = []; powerups = []; hazards = []; lasers = [];
   floatTexts = []; particles = []; activeBoss = null;
   activeTouches.clear();
   joyState[1] = { x: 0, y: 0, active: false };
@@ -1774,6 +3259,7 @@ window.startGame = function(selectedMode, selectedSplit = 'none', demo = false) 
   for (const k in keys) keys[k] = false;
 
   document.getElementById('menu').classList.add('hidden');
+  document.getElementById('stage-modal').classList.add('hidden');
   document.getElementById('game-over').classList.add('hidden');
   document.getElementById('pause-screen').classList.add('hidden');
   document.getElementById('lb-modal').classList.add('hidden');
@@ -1811,10 +3297,17 @@ window.startGame = function(selectedMode, selectedSplit = 'none', demo = false) 
   }
 
   document.getElementById('hud-mode-label').textContent =
-    demo ? 'AI DEMO' : (gameMode === 'trial' ? '60秒試煉' : (gameMode === 'endless' ? '無盡衝分' : '雙人對戰'));
+    demo ? 'AI DEMO' : (gameMode === 'trial' ? `第 ${currentStage.id} 關 · ${currentStage.name}` : (gameMode === 'endless' ? '無盡衝分' : '雙人對戰'));
 
   resizeCanvas();
   setupPlayerBounds(true);
+
+  if (gameMode === 'trial' && currentStage) {
+    showBanner(`🌌 第 ${currentStage.id} 關【${currentStage.name}】(${currentStage.rangeLabel}) 出發！`);
+  }
+
+  BGM.stop();
+  if (!demo) BGM.start();
 
   lastTs = performance.now();
   animId = requestAnimationFrame(gameLoop);
@@ -1836,6 +3329,7 @@ function setupPlayerBounds(resetPos = true) {
 
 window.resetToMenu = function() {
   if (animId) { cancelAnimationFrame(animId); animId = null; }
+  BGM.stop();
   isGameOver = true;
   isPaused = false;
   isInMenu = true;
@@ -1845,46 +3339,97 @@ window.resetToMenu = function() {
 
   document.getElementById('game-over').classList.add('hidden');
   document.getElementById('pause-screen').classList.add('hidden');
+  document.getElementById('stage-modal').classList.add('hidden');
   document.getElementById('ui-layer').classList.add('hidden');
   document.getElementById('menu').classList.remove('hidden');
 
   updateMenuRecords();
   resizeCanvas();
   initMenuPlanes();
+  if (SFX.audioMode === 2 && SFX.ctx && SFX.ctx.state === 'running') BGM.start();
   lastTs = performance.now();
   animId = requestAnimationFrame(menuLoop);
 };
 
 // ============================================================
-// 10. 生成系統：一般球、孿生質數連線、黃金質數、道具球、Boss 戰
+// 10. 生成系統：光球、排浪陣、迷霧球、孿生雙星、逆向敵機、Boss 戰
 // ============================================================
+function spawnSieveWave(p) {
+  // 篩法排浪陣：一整列 5 顆球，只藏 1 顆真質數，其餘皆為 2/3/5 倍數合數！
+  const range = getActiveNumRange();
+  const validPrimes = ALL_PRIMES.filter(n => n >= range.min && n <= range.max);
+  const realPrime = validPrimes[Math.floor(Math.random() * validPrimes.length)] || 7;
+  const rows = 5;
+  const primeSlot = Math.floor(Math.random() * rows);
+  const topY = p.bounds.minY + 100 * gameScale;
+  const botY = p.bounds.maxY - 60 * gameScale;
+  const stepY = (botY - topY) / (rows - 1);
+
+  showBanner('🌊 篩法排浪陣！找出唯一真質數缺口！');
+  for (let i = 0; i < rows; i++) {
+    let num = realPrime;
+    if (i !== primeSlot) {
+      const multBase = [2, 3, 5][Math.floor(Math.random() * 3)];
+      const kMin = Math.max(2, Math.ceil(range.min / multBase));
+      const kMax = Math.max(kMin, Math.floor(range.max / multBase));
+      num = multBase * (kMin + Math.floor(Math.random() * (kMax - kMin + 1)));
+      if (isPrime(num)) num += multBase;
+    }
+    const o = new Orb(p, {
+      number: num,
+      drift: 0,
+      x: p.bounds.maxX + 45,
+      y: topY + i * stepY,
+      fogHidden: !!(currentStage && currentStage.fogOrbs && Math.random() < 0.35)
+    });
+    o.speed = 118 * gameScale * ((currentStage && currentStage.speedMult) || 1);
+    orbs.push(o);
+  }
+}
+
 function spawnEntities(dt) {
   // 1. 一般光球
   orbTimer -= dt;
   if (orbTimer <= 0) {
-    orbTimer = Math.max(0.38, 0.85 - gameTime / 240);
+    const baseInt = (gameMode === 'trial' && currentStage) ? currentStage.spawnInterval : 0.85;
+    orbTimer = Math.max(0.36, baseInt - gameTime / 260);
     players.forEach(p => {
       if (!p.alive) return;
       const isGold = Math.random() < 0.08;
+      const useFog = (gameMode === 'trial' && currentStage && currentStage.fogOrbs && Math.random() < 0.58);
       if (isGold) {
-        const cap = getActiveNumCap();
-        const bigPrimes = ALL_PRIMES.filter(n => n >= 41 && n <= cap);
-        const num = bigPrimes.length ? bigPrimes[Math.floor(Math.random() * bigPrimes.length)] : 37;
+        const range = getActiveNumRange();
+        const bigPrimes = ALL_PRIMES.filter(n => n >= Math.max(range.min, 23) && n <= range.max);
+        const num = bigPrimes.length ? bigPrimes[Math.floor(Math.random() * bigPrimes.length)] : 29;
         orbs.push(new Orb(p, { kind: 'gold', number: num }));
       } else {
-        orbs.push(new Orb(p));
+        orbs.push(new Orb(p, { fogHidden: useFog }));
       }
     });
   }
 
-  // 2. 孿生質數雙星連線（如 11 & 13）
+  // 1B. 篩法排浪陣（第 2、6 關專屬）
+  if (gameMode === 'trial' && currentStage && currentStage.sieveWave && players[0]?.alive) {
+    sieveTimer -= dt;
+    if (sieveTimer <= 0) {
+      sieveTimer = 11.5;
+      spawnSieveWave(players[0]);
+    }
+  }
+
+  // 2. 孿生質數雙星連線（第 3、6 關加倍頻率，並偶爾混入假合數雙星如 49-51）
   twinTimer -= dt;
   if (twinTimer <= 0) {
-    twinTimer = 13 + Math.random() * 6;
-    const cap = getActiveNumCap();
-    const pairs = TWIN_PAIRS.filter(pair => pair[1] <= cap);
+    const boost = (gameMode === 'trial' && currentStage && currentStage.twinBoost);
+    twinTimer = boost ? (6.8 + Math.random() * 2.8) : (13 + Math.random() * 6);
+    const range = getActiveNumRange();
+    const pairs = TWIN_PAIRS.filter(pair => pair[0] >= range.min && pair[1] <= range.max);
     if (pairs.length > 0) {
-      const pair = pairs[Math.floor(Math.random() * pairs.length)];
+      const fakeTwin = boost && Math.random() < 0.28;
+      const fakePool = [[49, 51], [55, 57], [63, 65], [75, 77], [85, 87], [91, 93]].filter(pr => pr[1] <= range.max);
+      const pair = (fakeTwin && fakePool.length)
+        ? fakePool[Math.floor(Math.random() * fakePool.length)]
+        : pairs[Math.floor(Math.random() * pairs.length)];
       players.forEach(p => {
         if (!p.alive) return;
         const gid = twinGroupSeq++;
@@ -1906,28 +3451,86 @@ function spawnEntities(dt) {
   // 3. 隨機道具球（護盾 / 冰凍減速）
   itemTimer -= dt;
   if (itemTimer <= 0) {
-    itemTimer = 15 + Math.random() * 8;
+    itemTimer = 14 + Math.random() * 7;
     const kind = Math.random() < 0.55 ? 'shield' : 'slow';
     players.forEach(p => { if (p.alive) powerups.push(new Powerup(p, kind)); });
   }
 
+  // 3B. 逆向敵機多機混合編隊（🔴散彈 / 🟣雷射 / ⚡閃電）
+  if (gameMode === 'trial' && currentStage && currentStage.enemyTypes && players[0]?.alive) {
+    enemyTimer -= dt;
+    if (enemyTimer <= 0 && enemies.length < currentStage.maxEnemies) {
+      enemyTimer = currentStage.enemyInterval || 12;
+      const room = currentStage.maxEnemies - enemies.length;
+      const count = Math.min(room, currentStage.squadSize || 1);
+      const types = currentStage.enemyTypes;
+      const laneSlots = count === 3 ? [0.16, 0.50, 0.84] : (count === 2 ? [0.24, 0.74] : [0.22 + Math.random() * 0.56]);
+      const spawnedNames = [];
+      for (let i = 0; i < count; i++) {
+        const v = types[(i + Math.floor(Math.random() * types.length)) % types.length];
+        enemies.push(new EnemyFighter(players[0], v, {
+          laneFrac: laneSlots[i],
+          spreadCount: currentStage.spreadCount || 4,
+          delay: 0.9 + i * 0.45
+        }));
+        spawnedNames.push(v === 'laser' ? '🟣雷射' : (v === 'lightning' ? '⚡閃電' : '🔴散彈'));
+      }
+      SFX.attack();
+      showBanner(`🛸 敵機編隊來襲【${spawnedNames.join('＋')}】！吃質數雷射反殺！`, 'danger');
+    }
+  } else if (gameMode === 'endless' && gameTime >= 20 && players[0]?.alive) {
+    enemyTimer -= dt;
+    const maxEn = gameTime < 42 ? 2 : (gameTime < 68 ? 3 : 4);
+    if (enemyTimer <= 0 && enemies.length < maxEn) {
+      enemyTimer = Math.max(8.5, 15 - gameTime / 24);
+      const pool = gameTime < 42 ? ['spread'] : (gameTime < 68 ? ['spread', 'laser'] : ['spread', 'laser', 'lightning']);
+      const squad = Math.min(maxEn - enemies.length, gameTime < 42 ? 1 : (gameTime < 75 ? 2 : 3));
+      const lanes = squad === 3 ? [0.16, 0.5, 0.84] : (squad === 2 ? [0.25, 0.75] : [0.2 + Math.random() * 0.6]);
+      const names = [];
+      for (let i = 0; i < squad; i++) {
+        const v = pool[(i + Math.floor(Math.random() * pool.length)) % pool.length];
+        enemies.push(new EnemyFighter(players[0], v, { laneFrac: lanes[i], spreadCount: 5, delay: 0.9 + i * 0.45 }));
+        names.push(v === 'laser' ? '🟣雷射' : (v === 'lightning' ? '⚡閃電' : '🔴散彈'));
+      }
+      SFX.attack();
+      showBanner(`🛸 敵機編隊【${names.join('＋')}】突襲！`, 'danger');
+    }
+  }
+
+  // 3C. 關卡黑洞脈衝（第 5、6 關專屬）
+  if (gameMode === 'trial' && currentStage && currentStage.blackholePulse && players[0]?.alive) {
+    bhPulseTimer -= dt;
+    if (bhPulseTimer <= 0) {
+      bhPulseTimer = 16;
+      const b = players[0].bounds;
+      hazards.push({
+        type: 'blackhole', targetId: 1, ttl: 4.5,
+        x: b.minX + (b.maxX - b.minX) * (0.42 + Math.random() * 0.18),
+        y: b.minY + (b.maxY - b.minY) * (0.35 + Math.random() * 0.3)
+      });
+      SFX.attack();
+      showBanner('🌀 黑洞重力井啟動！小心別被吸進合數堆！', 'boss');
+    }
+  }
+
   // 4. 單人合數大魔王 Boss 召喚
-  if (gameMode === 'trial' && !trialBossSpawned && gameTime >= 38 && !activeBoss) {
+  if (gameMode === 'trial' && currentStage && !trialBossSpawned && gameTime >= currentStage.bossAt && !activeBoss) {
     trialBossSpawned = true;
-    summonBoss(0);
+    const val = currentStage.bossPool[Math.floor(Math.random() * currentStage.bossPool.length)];
+    summonBoss(val, currentStage.bossPhase2 || null);
   } else if (gameMode === 'endless' && !activeBoss) {
     bossCooldown -= dt;
     if (bossCooldown <= 0) {
       const tier = Math.min(2, Math.floor(gameTime / 45));
-      summonBoss(tier);
+      summonBoss(tier, null);
       bossCooldown = 36;
     }
   }
 }
 
-function summonBoss(tier) {
-  activeBoss = new CompositeBoss(tier);
-  SFX.attack();
+function summonBoss(tierOrVal, phase2Val = null) {
+  activeBoss = new CompositeBoss(tierOrVal, phase2Val);
+  SFX.bossAlarm();
   showBanner(`👾 合數大魔王【${activeBoss.value}】降臨！吃質因數擊破它！`, 'boss');
   updateBossHUD();
 }
@@ -1970,6 +3573,18 @@ function triggerVersusWeapon(attacker) {
         }
       }, idx * 140);
     });
+  } else if (c === 6 || (c >= 10 && c % 4 === 2)) {
+    // 🛸 呼叫逆向戰機編隊掃射對手（🔴散彈 / 🟣雷射 / ⚡閃電）！
+    SFX.attack();
+    const types = ['spread', 'laser', 'lightning'];
+    const cnt = c >= 10 ? 2 : 1;
+    const names = [];
+    for (let i = 0; i < cnt; i++) {
+      const v = types[Math.floor(Math.random() * types.length)];
+      enemies.push(new EnemyFighter(victim, v, { laneFrac: cnt === 2 ? (i === 0 ? 0.28 : 0.72) : 0.5, spreadCount: 4, delay: 0.9 + i * 0.4 }));
+      names.push(v === 'laser' ? '🟣雷射' : (v === 'lightning' ? '⚡閃電' : '🔴散彈'));
+    }
+    showBanner(`🛸 P${attacker.id} 派出【${names.join('＋')}】空襲對手！`, 'danger');
   } else if (c === 7) {
     // 🌀 黑洞引力場 (4.5s)
     SFX.attack();
@@ -2059,6 +3674,34 @@ function checkCollisions() {
           // 雙人對戰互坑技能
           if (gameMode === 'versus') triggerVersusWeapon(p);
 
+          // 吃質數自動射出追蹤雷射反擊逆向敵機！（暴走時多重齊射全場所有敵機！）
+          const myEnemies = enemies
+            .filter(en => !en.del && en.targetId === p.id)
+            .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+          if (myEnemies.length > 0) {
+            const targets = p.hyperTime > 0 ? myEnemies : [myEnemies[0]];
+            SFX.laser();
+            targets.forEach(en => {
+              en.hp--;
+              en.hitFlash = 0.22;
+              lasers.push({ x1: p.x, y1: p.y, x2: en.x, y2: en.y, life: 0.24, color: p.hyperTime > 0 ? '#fde047' : '#38bdf8' });
+              if (en.hp <= 0) {
+                en.del = true;
+                p.enemiesKilled++;
+                p.addScore(160);
+                p.addEnergy(18);
+                screenShake = Math.max(screenShake, 8);
+                SFX.enemyBoom();
+                for (let i = 0; i < 24; i++) {
+                  createParticle(en.x, en.y, i % 2 === 0 ? '#fb7185' : '#fde047', (Math.random()-0.5)*420, (Math.random()-0.5)*420, 8 * gameScale);
+                }
+                addFloatText(en.x, en.y - 14, '💥 擊落敵機 +160', '#fde047', 22, 1.3);
+              } else {
+                addFloatText(en.x, en.y - 16, '⚡ 雷射命中！', '#7dd3fc', 16, 0.8);
+              }
+            });
+          }
+
           // 單人 Boss 戰：若該質數能整除 Boss，發射約分雷射！
           if (activeBoss && gameMode !== 'versus') {
             if (activeBoss.value % o.number === 0) {
@@ -2072,21 +3715,40 @@ function checkCollisions() {
               p.addScore(140);
 
               if (activeBoss.value === 1) {
-                // Boss 擊破！
-                p.bossesKilled++;
-                p.addScore(500);
-                p.addEnergy(100);
-                screenShake = 16;
-                SFX.bossBoom();
-                for (let i = 0; i < 48; i++) {
-                  createParticle(activeBoss.x, activeBoss.y, i % 2 === 0 ? '#fde047' : '#c084fc', (Math.random()-0.5)*560, (Math.random()-0.5)*560, (8 + Math.random()*16)*gameScale);
-                }
-                showBanner(`💥 完美質因數分解【${activeBoss.initialValue}】！擊破大魔王 +500 分！`, 'gold');
-                activeBoss = null;
-                updateBossHUD();
-                if (gameMode === 'trial') {
-                  endGame(true, '太神啦！你用質因數分解雷射擊破了合數大魔王！');
-                  return;
+                if (activeBoss.phase2Val) {
+                  // 第 6 關終極魔王二階段變身！
+                  p.addScore(350);
+                  p.addEnergy(60);
+                  screenShake = 14;
+                  SFX.bossBoom();
+                  for (let i = 0; i < 36; i++) {
+                    createParticle(activeBoss.x, activeBoss.y, '#c084fc', (Math.random()-0.5)*480, (Math.random()-0.5)*480, 10 * gameScale);
+                  }
+                  const nextVal = activeBoss.phase2Val;
+                  activeBoss.initialValue = nextVal;
+                  activeBoss.value = nextVal;
+                  activeBoss.phase2Val = null;
+                  activeBoss.phase = 2;
+                  activeBoss.usedFactors = [];
+                  showBanner(`🔥 終極魔王二段進化：【${nextVal}】覺醒！繼續約分！`, 'boss');
+                  updateBossHUD();
+                } else {
+                  // Boss 完全擊破！
+                  p.bossesKilled++;
+                  p.addScore(500);
+                  p.addEnergy(100);
+                  screenShake = 16;
+                  SFX.bossBoom();
+                  for (let i = 0; i < 48; i++) {
+                    createParticle(activeBoss.x, activeBoss.y, i % 2 === 0 ? '#fde047' : '#c084fc', (Math.random()-0.5)*560, (Math.random()-0.5)*560, (8 + Math.random()*16)*gameScale);
+                  }
+                  showBanner(`💥 完美質因數分解【${activeBoss.initialValue}】！擊破大魔王 +500 分！`, 'gold');
+                  activeBoss = null;
+                  updateBossHUD();
+                  if (gameMode === 'trial') {
+                    endGame(true, `🎉 第 ${currentStage.id} 關【${currentStage.name}】大魔王擊破！完美通關！`);
+                    return;
+                  }
                 }
               } else {
                 updateBossHUD();
@@ -2149,6 +3811,104 @@ function checkCollisions() {
         }
       }
     });
+
+    // 4. 逆向敵機與敵方子彈碰撞
+    enemies.forEach(en => {
+      if (en.del || en.targetId !== p.id) return;
+      if (Math.hypot(p.x - en.x, p.y - en.y) < p.radius + en.radius * 0.9) {
+        en.del = true;
+        if (p.hyperTime > 0 || p.dashTime > 0 || p.invuln > 0) {
+          p.enemiesKilled++;
+          p.addScore(150);
+          SFX.enemyBoom();
+          for (let i = 0; i < 22; i++) createParticle(en.x, en.y, '#fde047', (Math.random()-0.5)*380, (Math.random()-0.5)*380, 8 * gameScale);
+          addFloatText(en.x, en.y, '⚡ 撞爆敵機 +150', '#fde047', 21);
+        } else if (p.shieldCount > 0) {
+          p.shieldCount--;
+          p.invuln = 0.5;
+          SFX.shield();
+          addFloatText(en.x, en.y, '🛡️ 護盾彈開敵機！', '#7dd3fc', 19);
+        } else {
+          p.combo = 0;
+          p.addEnergy(-26);
+          screenShake = 10;
+          SFX.hitBad();
+          for (let i = 0; i < 20; i++) createParticle(en.x, en.y, '#f43f5e', (Math.random()-0.5)*380, (Math.random()-0.5)*380, 8 * gameScale);
+          addFloatText(en.x, en.y, '💥 敵機撞擊 -26', '#fda4af', 20);
+        }
+      }
+    });
+
+    enemyBullets.forEach(eb => {
+      if (eb.del || eb.targetId !== p.id) return;
+      if (Math.hypot(p.x - eb.x, p.y - eb.y) < p.radius + eb.radius) {
+        eb.del = true;
+        if (p.hyperTime > 0 || p.dashTime > 0 || p.invuln > 0) {
+          addFloatText(eb.x, eb.y, '⚡ 閃過光彈', '#67e8f9', 15);
+        } else if (p.shieldCount > 0) {
+          p.shieldCount--;
+          p.invuln = 0.4;
+          SFX.shield();
+          addFloatText(eb.x, eb.y, '🛡️ 護盾擋下子彈', '#7dd3fc', 18);
+        } else {
+          p.combo = 0;
+          p.addEnergy(-18);
+          screenShake = 7;
+          SFX.hitBad();
+          for (let i = 0; i < 12; i++) createParticle(eb.x, eb.y, '#fb7185', (Math.random()-0.5)*280, (Math.random()-0.5)*280, 6 * gameScale);
+          addFloatText(eb.x, eb.y, '🔫 中彈 -18', '#fda4af', 19);
+        }
+      }
+    });
+
+    // 5. 🟣 雷射光束柱碰撞
+    enemyBeams.forEach(bm => {
+      if (bm.del || bm.phase !== 'fire' || bm.targetId !== p.id) return;
+      const ep = bm.getEndpoints();
+      const hitBeam = (bm.dir.x !== 0)
+        ? (Math.abs(p.y - bm.y) < p.radius + 14 * gameScale && ((bm.dir.x < 0 && p.x <= bm.x) || (bm.dir.x > 0 && p.x >= bm.x)))
+        : (Math.abs(p.x - bm.x) < p.radius + 14 * gameScale && ((bm.dir.y > 0 && p.y >= bm.y) || (bm.dir.y < 0 && p.y <= bm.y)));
+      if (hitBeam) {
+        if (p.hyperTime > 0 || p.dashTime > 0 || p.invuln > 0) return;
+        if (p.shieldCount > 0) {
+          p.shieldCount--;
+          p.invuln = 0.65;
+          SFX.shield();
+          addFloatText(p.x, p.y - 20, '🛡️ 護盾擋下死光！', '#7dd3fc', 19);
+        } else {
+          p.combo = 0;
+          p.invuln = 0.55;
+          p.addEnergy(-28);
+          screenShake = 11;
+          SFX.hitBad();
+          for (let i = 0; i < 18; i++) createParticle(p.x, p.y, '#e879f9', (Math.random()-0.5)*340, (Math.random()-0.5)*340, 7 * gameScale);
+          addFloatText(p.x, p.y - 20, '🟣 雷射灼傷 -28', '#f0abfc', 21);
+        }
+      }
+    });
+
+    // 6. ⚡ 閃電雷擊判定（落雷瞬間檢核一次，命中扣能＋1.3秒麻痺減速）
+    enemyLightnings.forEach(lt => {
+      if (lt.del || lt.phase !== 'strike' || lt.hitChecked || lt.targetId !== p.id) return;
+      lt.hitChecked = true;
+      if (Math.hypot(p.x - lt.tx, p.y - lt.ty) < lt.radius + p.radius * 0.65) {
+        if (p.hyperTime > 0 || p.dashTime > 0 || p.invuln > 0) {
+          addFloatText(p.x, p.y - 20, '⚡ 無敵閃過雷擊！', '#67e8f9', 18);
+        } else if (p.shieldCount > 0) {
+          p.shieldCount--;
+          p.invuln = 0.45;
+          SFX.shield();
+          addFloatText(p.x, p.y - 20, '🛡️ 護盾絕緣擋雷！', '#7dd3fc', 19);
+        } else {
+          p.combo = 0;
+          p.shockTime = 1.35;
+          p.addEnergy(-22);
+          screenShake = 10;
+          SFX.hitBad();
+          addFloatText(p.x, p.y - 20, '⚡ 觸電麻痺 -22', '#fde047', 21);
+        }
+      }
+    });
   });
 }
 
@@ -2157,8 +3917,8 @@ function checkGameEnd() {
   const alive = players.filter(p => p.alive);
 
   if (gameMode === 'trial') {
-    if (alive.length === 0) endGame(false, '能量耗盡！記住爆出的因數分解，再挑戰一次吧！');
-    else if (gameTime >= trialLimit) endGame(true, activeBoss ? '撐過 60 秒試煉！（下次試著把大魔王完全約分擊破！）' : '任務完成！質數光流大師！');
+    if (alive.length === 0) endGame(false, `第 ${currentStage.id} 關能量耗盡！記住爆出的因數分解再試一次！`);
+    else if (gameTime >= trialLimit) endGame(true, activeBoss ? `撐過第 ${currentStage.id} 關試煉！（下次試著把大魔王完全約分擊破！）` : `第 ${currentStage.id} 關【${currentStage.name}】通關！`);
   } else if (gameMode === 'endless') {
     if (alive.length === 0) endGame(true, `無盡挑戰結束！你撐過了 ${formatTime(gameTime)}！`);
   } else {
@@ -2181,6 +3941,7 @@ function checkGameEnd() {
 // ============================================================
 function endGame(victory, msg) {
   if (isDemoMode) { resetToMenu(); return; }
+  BGM.stop();
   isGameOver = true;
   activeTouches.clear();
 
@@ -2219,9 +3980,29 @@ function endGame(victory, msg) {
   updateMenuRecords();
 
   const mistakeEntries = Object.entries(p1.mistakes).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const nemDetail = mistakeEntries.length === 0
+  let earnedStars = 0;
+  if (gameMode === 'trial' && currentStage && victory) {
+    earnedStars = 1;
+    if (acc >= 85) earnedStars = 2;
+    if (acc >= 85 && (p1.compositesHit === 0 || winnerScore >= currentStage.star3Score)) earnedStars = 3;
+    const prog = loadProgress();
+    prog.stars[currentStage.id] = Math.max(prog.stars[currentStage.id] || 0, earnedStars);
+    prog.best[currentStage.id] = Math.max(prog.best[currentStage.id] || 0, winnerScore);
+    if (currentStage.id >= prog.unlockedMax && currentStage.id < STAGES.length) {
+      prog.unlockedMax = currentStage.id + 1;
+    }
+    saveProgress(prog);
+    updateMenuRecords();
+  }
+
+  const stagePrefix = (gameMode === 'trial' && currentStage) ? `第${currentStage.id}關(${earnedStars}⭐) | ` : '';
+  const nemDetail = stagePrefix + (mistakeEntries.length === 0
     ? '0失誤'
-    : mistakeEntries.map(([num, cnt]) => `${factorBreakText(Number(num))}(x${cnt})`).join('; ');
+    : mistakeEntries.map(([num, cnt]) => `${factorBreakText(Number(num))}(x${cnt})`).join('; '));
+
+  // #6 結算主題短曲（凱旋勝利交響 / 惜敗熄火短曲）
+  if (victory) SFX.victoryTheme(earnedStars || (isNewRec ? 3 : 2));
+  else SFX.defeatTheme();
 
   setTimeout(() => {
     document.getElementById('ui-layer').classList.add('hidden');
@@ -2231,10 +4012,21 @@ function endGame(victory, msg) {
     titleEl.innerHTML = (victory ? '🎉 任務達成！' : '💥 能量耗盡') + (isNewRec ? '<span class="new-rec-badge">NEW RECORD!</span>' : '');
     titleEl.style.color = victory ? '#4ade80' : '#f87171';
     document.getElementById('result-message').textContent = msg;
+    const starsRow = document.getElementById('go-stars-row');
+    if (gameMode === 'trial' && currentStage) {
+      starsRow.classList.remove('hidden');
+      starsRow.textContent = victory ? ('⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars)) : '☆☆☆';
+    } else {
+      starsRow.classList.add('hidden');
+    }
+
+    document.getElementById('btn-go-stages').classList.toggle('hidden', gameMode !== 'trial');
+    document.getElementById('btn-next-stage').classList.toggle('hidden', !(gameMode === 'trial' && victory && currentStage && currentStage.id < STAGES.length));
+
     document.getElementById('go-big-score').textContent = winnerScore;
     document.getElementById('go-time').textContent = formatTime(gameTime);
     document.getElementById('go-acc').textContent = acc + '%';
-    document.getElementById('go-combo').textContent = 'x' + p1.maxCombo;
+    document.getElementById('go-combo').textContent = `x${p1.maxCombo} · ${p1.enemiesKilled} 架`;
     document.getElementById('go-boss-twin').textContent = `${p1.bossesKilled} 隻 · ${p1.twinsDone} 次`;
 
     // 天敵合數複習
@@ -2406,6 +4198,7 @@ function updateHUD() {
     if (p.hyperTime > 0) pills.push(`<span class="mini-pill hyper">⚡ 暴走 ${p.hyperTime.toFixed(1)}s</span>`);
     if (p.shieldCount > 0) pills.push(`<span class="mini-pill shield">🛡️ x${p.shieldCount}</span>`);
     if (p.slowTime > 0) pills.push(`<span class="mini-pill slow">❄️ 減速 ${p.slowTime.toFixed(1)}s</span>`);
+    if (p.shockTime > 0) pills.push(`<span class="mini-pill hyper">⚡ 麻痺 ${p.shockTime.toFixed(1)}s</span>`);
     if (p.dashCd <= 0) pills.push(`<span class="mini-pill">⚡ 衝刺就緒</span>`);
     document.getElementById(`${pre}-badges`).innerHTML = pills.join('');
   });
@@ -2458,10 +4251,14 @@ function drawPlayerViewport(p) {
     }
   });
 
-  // 繪製道具、數字球、隕石、Boss、戰機
+  // 繪製道具、數字球、隕石、敵機、散彈、雷射柱、閃電鏈、Boss、戰機
   powerups.forEach(pu => { if (pu.targetId === p.id && !pu.del) pu.draw(); });
-  myOrbs.forEach(o => o.draw());
+  myOrbs.forEach(o => o.draw(p));
   meteors.forEach(m => { if (m.targetId === p.id && !m.del) m.draw(); });
+  enemyBeams.forEach(bm => { if (bm.targetId === p.id && !bm.del) bm.draw(); });
+  enemyLightnings.forEach(lt => { if (lt.targetId === p.id && !lt.del) lt.draw(); });
+  enemies.forEach(en => { if (en.targetId === p.id && !en.del) en.draw(); });
+  enemyBullets.forEach(eb => { if (eb.targetId === p.id && !eb.del) eb.draw(); });
   if (activeBoss && p.id === 1 && gameMode !== 'versus') activeBoss.draw();
   p.draw();
 
@@ -2495,6 +4292,10 @@ function gameLoop(ts) {
     players.forEach(p => p.update(dt));
     orbs.forEach(o => o.update(dt, players.find(p => p.id === o.targetId)));
     meteors.forEach(m => m.update(dt, players.find(p => p.id === m.targetId)));
+    enemies.forEach(en => en.update(dt, players.find(p => p.id === en.targetId)));
+    enemyBullets.forEach(eb => eb.update(dt, players.find(p => p.id === eb.targetId)));
+    enemyBeams.forEach(bm => bm.update(dt));
+    enemyLightnings.forEach(lt => lt.update(dt));
     powerups.forEach(pu => pu.update(dt));
     if (activeBoss) activeBoss.update(dt);
 
@@ -2508,6 +4309,10 @@ function gameLoop(ts) {
 
     orbs = orbs.filter(o => !o.del);
     meteors = meteors.filter(m => !m.del);
+    enemies = enemies.filter(en => !en.del);
+    enemyBullets = enemyBullets.filter(eb => !eb.del);
+    enemyBeams = enemyBeams.filter(bm => !bm.del);
+    enemyLightnings = enemyLightnings.filter(lt => !lt.del);
     powerups = powerups.filter(pu => !pu.del);
   }
 
