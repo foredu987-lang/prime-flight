@@ -7136,7 +7136,8 @@ function endGame(victory, msg) {
     acc: recordAcc,
     time: recordTime,
     bosses: recordBosses,
-    milestone: isCampaignFinale ? '12關制霸' : (isChapter1Clear ? '6關制霸' : '')
+    milestone: isCampaignFinale ? '12關制霸' : (isChapter1Clear ? '6關制霸' : ''),
+    recordedAt: formatRecordDate({ id: entryId })
   } : null;
 
   if (shouldRecordBoard && newEntry) {
@@ -7317,16 +7318,19 @@ function renderBoard(prefix, bKey, highlightId = null) {
     return;
   }
   const medals = ['🥇','🥈','🥉'];
-  ul.innerHTML = list.map((it, i) => `
-    <li class="lb-row ${String(it.id) === String(highlightId) ? 'mine' : ''}">
-      <span style="text-align:center;">${medals[i] || (i + 1)}</span>
-      <div>
-        <div>${escapeHTML(it.name)}${it.milestone ? ` <span class="mini-pill gold" style="font-size:10px;">${escapeHTML(it.milestone)}</span>` : ''}</div>
-        <div class="lb-sub">存活 ${formatTime(it.time || 0)} · 準確 ${it.acc}%${it.bosses ? ` · 擊破${it.bosses}王` : ''}</div>
-      </div>
-      <span class="lb-sc">${it.score} 分</span>
-    </li>
-  `).join('');
+  ul.innerHTML = list.map((it, i) => {
+    const recTime = formatRecordDate(it);
+    return `
+      <li class="lb-row ${String(it.id) === String(highlightId) ? 'mine' : ''}">
+        <span style="text-align:center;">${medals[i] || (i + 1)}</span>
+        <div>
+          <div>${escapeHTML(it.name)}${it.milestone ? ` <span class="mini-pill gold" style="font-size:10px;">${escapeHTML(it.milestone)}</span>` : ''}</div>
+          <div class="lb-sub">存活 ${formatTime(it.time || 0)} · 準確 ${it.acc}%${it.bosses ? ` · 擊破${it.bosses}王` : ''}${recTime ? `<br>🕒 ${escapeHTML(recTime)}` : ''}</div>
+        </div>
+        <span class="lb-sc">${it.score} 分</span>
+      </li>
+    `;
+  }).join('');
 }
 
 window.setBoardSource = function(prefix, src) {
@@ -7796,6 +7800,30 @@ function menuLoop(ts) {
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function formatRecordDate(it) {
+  if (!it) return '';
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const fmtDate = (d) => {
+    if (!d || isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  };
+  const rawStr = it.recordedAt || it.createdAt;
+  if (rawStr) {
+    const s = String(rawStr).trim();
+    const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+    if (m) return `${m[1]}/${pad2(m[2])}/${pad2(m[3])} ${pad2(m[4])}:${m[5]}`;
+    const parsed = new Date(s);
+    const out = fmtDate(parsed);
+    if (out) return out;
+    return s;
+  }
+  const ts = Number(it.id);
+  if (Number.isFinite(ts) && ts > 1500000000000) {
+    return fmtDate(new Date(ts));
+  }
+  return '';
 }
 
 function escapeHTML(str) {
